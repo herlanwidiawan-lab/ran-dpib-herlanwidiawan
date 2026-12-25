@@ -507,6 +507,127 @@
             </section>
 
             <!-- =============================================================== -->
+            <!-- TAB 3: RAB MINI MOBILE (5 DIVISI & PDF / FORM / WA)             -->
+            <!-- =============================================================== -->
+            <section id="pane-rab" class="tab-pane hidden space-y-4">
+                <!-- Form Tambah Item Pekerjaan -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Tambah Item Pekerjaan</span>
+                        <button id="btn-toggle-manual" onclick="toggleManualMode()" class="text-[11px] font-bold text-[#F97316] underline">
+                            Input Manual
+                        </button>
+                    </div>
+
+                    <!-- Pilih Divisi / Bagian -->
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Divisi / Bagian Pekerjaan</label>
+                        <select id="rab-division-select" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl p-2.5">
+                            <option value="I">I. Persiapan</option>
+                            <option value="II" selected>II. Struktur</option>
+                            <option value="III">III. Arsitektur</option>
+                            <option value="IV">IV. ME</option>
+                            <option value="V">V. Lain-lain</option>
+                        </select>
+                    </div>
+
+                    <!-- Mode Template AHSP -->
+                    <div id="rab-form-template" class="space-y-2">
+                        <select id="rab-template-select" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl p-2.5"></select>
+                    </div>
+
+                    <!-- Mode Input Manual -->
+                    <div id="rab-form-manual" class="hidden space-y-2">
+                        <input type="text" id="rab-manual-name" placeholder="Nama uraian pekerjaan..." class="w-full bg-slate-50 border border-slate-300 text-xs font-semibold rounded-xl p-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="rab-manual-unit" placeholder="Satuan (m²/m³/ls)" class="bg-slate-50 border border-slate-300 text-xs font-semibold rounded-xl p-2.5">
+                            <input type="number" id="rab-manual-hsp" min="0" step="1000" placeholder="Harga Satuan (Rp)" class="bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2.5">
+                        </div>
+                    </div>
+
+                    <!-- Volume & Tombol Tambah -->
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="number" id="rab-input-vol" value="10" min="0.01" step="0.5" placeholder="Vol" class="w-24 bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2.5 text-center">
+                        <button onclick="addRABItem()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#1E40AF] hover:bg-blue-800 active:scale-95 transition text-white font-bold text-xs shadow-sm">
+                            + Tambah ke RAB
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Header Daftar Item RAB -->
+                <div class="flex items-center justify-between px-1">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Daftar Item (<span id="rab-item-count">0</span>)
+                    </div>
+                    <button onclick="resetRABSample()" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">
+                        ↺ Pulihkan Contoh
+                    </button>
+                </div>
+
+                <!-- Container 5 Divisi RAB -->
+                <div id="rab-cards-container" class="space-y-3">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Ringkasan Total RAB & Aksi PDF / Form / WA -->
+                <div class="bg-[#0F172A] text-white p-5 rounded-2xl shadow-lg border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300">Luas Bangunan (m²)</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="stepLuas(-1)" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 font-bold text-sm active:scale-95">-</button>
+                            <input type="number" id="rab-luas" value="36" min="1" oninput="renderRABMobile()" class="w-16 h-8 text-center bg-slate-800 border border-slate-700 rounded-lg font-mono font-bold text-xs text-white">
+                            <button onclick="stepLuas(1)" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 font-bold text-sm active:scale-95">+</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
+                        <div class="flex justify-between text-slate-300">
+                            <span>Subtotal Pekerjaan Fisik</span>
+                            <span id="rab-subtotal" class="font-mono font-bold text-white">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span>PPN 11%</span>
+                            <span id="rab-ppn" class="font-mono font-bold text-amber-400">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+                            <span class="font-extrabold text-sm text-white">TOTAL RAB</span>
+                            <span id="rab-grandtotal" class="font-mono font-extrabold text-lg text-emerald-400">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Estimasi Biaya per m²</span>
+                            <span id="rab-perm2" class="font-mono font-bold text-sky-400">Rp 0 / m²</span>
+                        </div>
+                    </div>
+
+                    <!-- Identitas Siswa untuk PDF & Google Form -->
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                        <input type="text" id="rab-student-name" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('rab');" placeholder="NAMA SISWA..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
+                        <input type="text" id="rab-student-class" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('rab');" placeholder="KELAS (XI DPIB 1)..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
+                    </div>
+
+                    <!-- 3 Tombol Lengkap: Simpan PDF, Upload PDF ke Google Form, WA & Salin -->
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="printRABToPDF()" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 transition text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                                🖨️ Simpan PDF RAB
+                            </button>
+                            <button onclick="openRABGoogleForm()" class="py-2.5 px-3 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                                📤 Upload PDF (Form)
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="sendRABToWA()" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
+                                💬 Kirim Ringkasan ke WA
+                            </button>
+                            <button onclick="copyRABSummary()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 transition text-slate-200 font-bold text-xs">
+                                📋 Salin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
             <!-- TAB 4: KUIS 50 SOAL & RAPOR CAPAIAN SISWA                       -->
             <!-- =============================================================== -->
             <section id="pane-kuis" class="tab-pane hidden space-y-4">
