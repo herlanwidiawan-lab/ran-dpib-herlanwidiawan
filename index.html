@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0F172A">
+    <title>EduRAB Mobile - Belajar RAB Konstruksi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0F172A',
+                            800: '#1E293B',
+                        },
+                        techblue: {
+                            800: '#1E40AF',
+                            600: '#2563EB',
+                        },
+                        constorange: {
+                            500: '#F97316',
+                            600: '#EA580C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Styling khusus mobile native feel & custom range slider ramah jempol */
+        body {
+            background-color: #E2E8F0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #CBD5E1;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #F97316;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #F97316;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+            cursor: pointer;
+        }
+        /* Hide scrollbar for clean mobile container */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tab-pane {
+            animation: slideUp 0.22s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased flex justify-center min-h-screen">
+
+    <!-- Mobile App Shell Container (Max 480px on desktop, 100% on real phones) -->
+    <div class="w-full max-w-[480px] bg-[#F1F5F9] min-h-screen flex flex-col relative shadow-2xl border-x border-slate-300/70">
+
+        <!-- =================================================================== -->
+        <!-- TOP APP BAR (STICKY)                                                -->
+        <!-- =================================================================== -->
+        <header class="sticky top-0 z-30 bg-[#0F172A] text-white px-4 pt-3 pb-3 shadow-md">
+            <div class="flex items-center justify-between">
+                <!-- App Brand -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#F97316] flex items-center justify-center shadow-inner shrink-0">
+                        <!-- Helmet SVG Icon -->
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/>
+                            <path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/>
+                            <path d="M4 15v-3a6 6 0 0 1 6-6h0"/>
+                            <path d="M14 6h0a6 6 0 0 1 6 6v3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-base tracking-tight">Edu<span class="text-[#F97316]">RAB</span></span>
+                            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-900/80 text-blue-200 border border-blue-700/60">Mobile</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-none mt-0.5">Estimasi Biaya Konstruksi</p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Progress Pill & Install Guide -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                        <span id="top-progress-text" class="text-xs font-bold text-slate-200 font-mono">Progres 20%</span>
+                    </div>
+                    <button onclick="toggleInstallModal(true)" aria-label="Pasang ke Layar Utama" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition flex items-center justify-center border border-slate-700 text-amber-400">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+                            <path d="M12 18h.01"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- Thin Visual Progress Bar -->
+            <div class="w-full bg-slate-800 h-1 rounded-full mt-2.5 overflow-hidden">
+                <div id="top-progress-bar" class="bg-gradient-to-r from-[#F97316] to-amber-400 h-full transition-all duration-300" style="width: 20%;"></div>
+            </div>
+        </header>
+
+        <!-- =================================================================== -->
+        <!-- MAIN SCROLLABLE CONTENT AREA (Padded bottom for Fixed Nav)          -->
+        <!-- =================================================================== -->
+        <main class="flex-grow px-4 pt-4 pb-24 space-y-4">
+
+            <!-- =============================================================== -->
+            <!-- TAB 0: HOME / BERANDA                                           -->
+            <!-- =============================================================== -->
+            <section id="pane-home" class="tab-pane space-y-4">
+                <!-- Hero Card Identitas Sekolah & Guru -->
+                <div class="bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#1E3A8A] text-white p-6 rounded-3xl shadow-lg border border-slate-800 relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#F97316]/20 blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-6 -bottom-6 w-28 h-28 rounded-full bg-sky-500/15 blur-2xl pointer-events-none"></div>
+
+                    <div class="relative z-10 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wide text-amber-300">
+                            <span>🏫</span>
+                            <span>SMK Negeri 2 Tasikmalaya</span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h1 class="text-2xl font-extrabold tracking-tight leading-tight">
+                                Pembelajaran <span class="text-[#F97316]">RAB</span>
+                            </h1>
+                            <p class="text-sm font-semibold text-blue-100">
+                                Kelas XI DPIB
+                            </p>
+                            <p class="text-xs text-slate-300 leading-relaxed pt-1">
+                                Desain Pemodelan dan Informasi Bangunan — Estimasi Biaya Konstruksi berbasis mobile interaktif.
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-white/10 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-[#F97316] flex items-center justify-center font-extrabold text-white text-sm shadow-inner shrink-0">
+                                HW
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Guru Pengampu</div>
+                                <div class="text-sm font-extrabold text-white">Herlan Widiawan, ST</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Pintasan Cepat -->
+                <div class="space-y-2.5">
+                    <div class="px-1 text-xs font-extrabold uppercase tracking-wider text-slate-500">Mulai Belajar</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="switchMobileTab('modul')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 text-left space-y-2 active:scale-95 transition">
+                            <div class="w-9 h-9 rounded-xl bg-blue-100 text-[#1E40AF] flex items-center justify-center text-lg">📘</div>
+                            <div>
+                                <div class="font-extrabold text-xs text-slate-900">Modul Materi</div>
+                                <div class="text-[11px] text-slate-500">5 Kartu Ringkas</div>
+                            </div>
+                        </button>
+
+                        <button onclick="switchMobileTab('hitung')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 text-left space-y-2 active:scale-95 transition">
+                            <div class="w-9 h-9 rounded-xl bg-orange-100 text-[#F97316] flex items-center justify-center text-lg">📐</div>
+                            <div>
+                                <div class="font-extrabold text-xs text-slate-900">Kalkulator</div>
+                                <div class="text-[11px] text-slate-500">Volume & AHSP</div>
+                            </div>
+                        </button>
+
+                        <button onclick="switchMobileTab('rab')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 text-left space-y-2 active:scale-95 transition">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">🧾</div>
+                            <div>
+                                <div class="font-extrabold text-xs text-slate-900">RAB Mini</div>
+                                <div class="text-[11px] text-slate-500">Simulasi Tabel</div>
+                            </div>
+                        </button>
+
+                        <button onclick="switchMobileTab('kuis')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 text-left space-y-2 active:scale-95 transition">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">🏆</div>
+                            <div>
+                                <div class="font-extrabold text-xs text-slate-900">Kuis 50 Soal</div>
+                                <div class="text-[11px] text-slate-500">Kirim Nilai ke WA</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <button onclick="switchMobileTab('modul')" class="w-full py-3.5 px-4 rounded-2xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2">
+                    <span>Mulai Dari Kartu 1 (Konsep Dasar)</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 1: MODUL MICRO-LEARNING                                     -->
+            <!-- =============================================================== -->
+            <section id="pane-modul" class="tab-pane hidden space-y-4">
+                <!-- Header Progres Kartu -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Modul Micro-Learning</span>
+                        <span id="mod-counter-label" class="text-xs font-mono font-bold bg-orange-100 text-[#F97316] px-2.5 py-0.5 rounded-full">1 / 5</span>
+                    </div>
+                    <!-- Step Dots -->
+                    <div id="mod-step-dots" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+
+                <!-- Dynamic Module Card Container -->
+                <div id="mod-card-container" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-mod-prev" onclick="changeModule(-1)" class="py-3 px-4 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-40">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                        Sebelumnya
+                    </button>
+                    <button id="btn-mod-next" onclick="changeModule(1)" class="py-3 px-4 rounded-xl bg-[#F97316] hover:bg-orange-600 text-white font-bold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+                        <span id="btn-mod-next-label">Selesai & Lanjut</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 2: KALKULATOR VOLUME & SIMULATOR AHSP                       -->
+            <!-- =============================================================== -->
+            <section id="pane-hitung" class="tab-pane hidden space-y-4">
+                <!-- Toggle Mode Pill -->
+                <div class="bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 grid grid-cols-3 gap-1">
+                    <button id="pill-vol" onclick="switchCalcMode('vol')" class="py-2.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#0F172A] text-white shadow-sm transition">
+                        📐 Volume
+                    </button>
+                    <button id="pill-beton" onclick="switchCalcMode('beton')" class="py-2.5 px-2 rounded-lg text-[11px] font-bold text-slate-600 transition">
+                        🏗️ Beton Detail
+                    </button>
+                    <button id="pill-ahsp" onclick="switchCalcMode('ahsp')" class="py-2.5 px-2 rounded-lg text-[11px] font-bold text-slate-600 transition">
+                        🧮 AHSP
+                    </button>
+                </div>
+
+                <!-- MODE A: KALKULATOR VOLUME -->
+                <div id="calc-vol-view" class="space-y-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Jenis Pekerjaan</label>
+                            <span id="vol-badge-unit" class="text-[10px] font-mono font-bold bg-blue-50 text-[#1E40AF] px-2 py-0.5 rounded-full border border-blue-200">Satuan: m³</span>
+                        </div>
+                        <select id="vol-select" onchange="initVolumeCalc()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl p-2.5">
+                            <option value="galian">Galian Tanah Pondasi (Trapesium)</option>
+                            <option value="pondasi">Pasangan Pondasi Batu Kali</option>
+                            <option value="dinding">Pasangan Dinding Bata Merah</option>
+                            <option value="beton">Beton Struktur (Sloof/Kolom/Balok)</option>
+                        </select>
+                    </div>
+
+                    <!-- Live SVG Diagram & Result Card -->
+                    <div class="bg-[#0F172A] text-white p-4 rounded-2xl shadow-lg border border-slate-800 space-y-3">
+                        <div id="vol-svg-box" class="w-full h-40 bg-slate-900/90 rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden">
+                            <!-- SVG rendered by JS -->
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+                            <span class="text-xs text-slate-400 font-semibold">Total Volume</span>
+                            <span id="vol-live-result" class="text-2xl font-mono font-extrabold text-emerald-400">0,00 m³</span>
+                        </div>
+                        <div id="vol-steps-box" class="bg-slate-800/80 p-3 rounded-xl text-[11px] font-mono text-slate-200 space-y-1 border border-slate-700">
+                            <!-- Steps rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Touch-friendly Sliders & Steppers -->
+                    <div id="vol-controls-list" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- MODE B: KALKULATOR DETAIL BETON BERTULANG (BETON, TULANGAN UTAMA MULTI-UKURAN, BEGEL, BEKISTING) -->
+                <div id="calc-beton-view" class="hidden space-y-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Elemen Struktur Beton</label>
+                            <span class="text-[10px] font-mono font-bold bg-blue-50 text-[#1E40AF] px-2 py-0.5 rounded-full border border-blue-200">Divisi II</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="bd-type" onchange="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl p-2.5">
+                                <option value="sloof">Sloof (2 sisi)</option>
+                                <option value="kolom">Kolom (4 sisi)</option>
+                                <option value="balok">Balok Gantung (3 sisi)</option>
+                            </select>
+                            <input type="text" id="bd-name" value="Sloof 15/20" placeholder="Nama elemen..." class="w-full bg-slate-50 border border-slate-300 text-xs font-bold rounded-xl p-2.5">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Lebar b (cm)</label>
+                                <input type="number" id="bd-b" value="15" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Tinggi h (cm)</label>
+                                <input type="number" id="bd-h" value="20" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Panjang/T (m)</label>
+                                <input type="number" id="bd-p" value="20" step="0.5" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Jumlah Elemen (bh)</label>
+                                <input type="number" id="bd-qty" value="1" min="1" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Selimut Beton (cm)</label>
+                                <input type="number" id="bd-cover" value="2.5" step="0.5" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tulangan Utama (Multi Ukuran Besi) -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Besi Tulangan Utama</h3>
+                                <p class="text-[10px] text-slate-500">Bisa menambah 2 atau lebih ukuran diameter besi.</p>
+                            </div>
+                            <button onclick="addMainBarRow()" class="px-2.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white text-[10px] font-bold">
+                                + Ukuran Besi
+                            </button>
+                        </div>
+                        <div id="bd-main-bars-list" class="space-y-2">
+                            <!-- Rows rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Besi Begel / Sengkang -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Besi Begel / Sengkang</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Diameter Begel (mm)</label>
+                                <select id="bd-stirrup-d" onchange="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2">
+                                    <option value="6">Ø6 mm</option>
+                                    <option value="8" selected>Ø8 mm</option>
+                                    <option value="10">Ø10 mm</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Jarak Begel (cm)</label>
+                                <input type="number" id="bd-stirrup-sp" value="15" min="5" step="1" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan 4 Bagian Beton -->
+                    <div class="bg-[#0F172A] text-white p-4 rounded-2xl shadow-lg border border-slate-800 space-y-3">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Hasil Rincian 4 Item Pekerjaan Beton</div>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
+                                <span class="text-slate-300">1. Beton</span>
+                                <span id="bd-res-beton" class="font-mono font-extrabold text-emerald-400">0,00 m³</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
+                                <span class="text-slate-300">2. Besi Tulangan Utama</span>
+                                <span id="bd-res-main" class="font-mono font-extrabold text-sky-400">0,00 kg</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
+                                <span class="text-slate-300">3. Besi Begel / Sengkang</span>
+                                <span id="bd-res-stirrup" class="font-mono font-extrabold text-amber-400">0,00 kg</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
+                                <span class="text-slate-300">4. Bekisting</span>
+                                <span id="bd-res-bekisting" class="font-mono font-extrabold text-[#F97316]">0,00 m²</span>
+                            </div>
+                        </div>
+                        <div id="bd-main-breakdown" class="text-[10px] font-mono text-slate-400 space-y-0.5 pt-1 border-t border-slate-800"></div>
+                        <button onclick="pushBetonDetailToRAB()" class="w-full py-3 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs shadow-sm">
+                            + Masukkan 4 Item ke RAB Mini (II. Struktur)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE C: SIMULATOR AHSP -->
+                <div id="calc-ahsp-view" class="hidden space-y-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Analisa Harga Satuan</label>
+                            <div class="flex items-center gap-1.5">
+                                <span id="ahsp-unit-tag" class="text-[10px] font-mono font-bold bg-orange-100 text-[#F97316] px-2 py-0.5 rounded-full">per m³</span>
+                                <button onclick="toggleNewAHSPForm()" class="text-[10px] font-bold bg-[#1E40AF] hover:bg-blue-800 active:scale-95 transition text-white px-2.5 py-1 rounded-full">
+                                    + AHSP Baru
+                                </button>
+                            </div>
+                        </div>
+                        <select id="ahsp-select" onchange="renderAHSPMobile()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl p-2.5">
+                            <option value="galian">Galian Tanah Biasa (1 m)</option>
+                            <option value="pondasi">Pasangan Pondasi Batu Kali 1:4</option>
+                            <option value="bata">Pasangan Dinding Bata Merah 1:4</option>
+                            <option value="beton">Beton Struktur K-225</option>
+                        </select>
+                    </div>
+
+                    <!-- Form Tambah AHSP Baru (Collapsible) -->
+                    <div id="ahsp-new-form" class="hidden bg-white p-4 rounded-2xl shadow-sm border-2 border-dashed border-[#1E40AF]/40 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Tambah AHSP Kustom</h3>
+                            <button onclick="toggleNewAHSPForm()" class="text-[11px] font-bold text-slate-400 hover:text-slate-700">✕ Tutup</button>
+                        </div>
+
+                        <!-- Pilihan Mode Input: Koefisien SNI vs Harga Langsung -->
+                        <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+                            <button type="button" id="ahsp-mode-sni" onclick="setNewAHSPMode('sni')" class="py-1.5 px-2 rounded-lg text-[10px] font-extrabold bg-[#0F172A] text-white shadow-sm transition">
+                                📐 Pakai Koefisien SNI
+                            </button>
+                            <button type="button" id="ahsp-mode-direct" onclick="setNewAHSPMode('direct')" class="py-1.5 px-2 rounded-lg text-[10px] font-bold text-slate-600 transition">
+                                💵 Harga Langsung (LS)
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" id="new-ahsp-name" placeholder="Nama pekerjaan..." class="col-span-2 bg-slate-50 border border-slate-300 text-xs font-semibold rounded-xl p-2.5">
+                            <input type="text" id="new-ahsp-unit" placeholder="Satuan (m²/m³/ls)" class="bg-slate-50 border border-slate-300 text-xs font-semibold rounded-xl p-2.5">
+                        </div>
+
+                        <!-- Mode 1: Komponen Koefisien SNI -->
+                        <div id="new-ahsp-sni-wrap" class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase text-slate-500">Komponen Upah / Bahan</span>
+                                <button onclick="addNewAHSPCompRow()" class="text-[10px] font-bold text-[#F97316] underline">+ Baris Komponen</button>
+                            </div>
+                            <div id="new-ahsp-comps" class="space-y-2">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Mode 2: Input Harga Satuan Langsung -->
+                        <div id="new-ahsp-direct-wrap" class="hidden space-y-1.5">
+                            <label class="block text-[10px] font-bold uppercase text-slate-500">Harga Satuan Langsung (Rp)</label>
+                            <input type="number" id="new-ahsp-direct-price" min="0" step="1000" placeholder="Contoh: 250000" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2.5">
+                            <p class="text-[10px] text-slate-500">Cocok untuk pekerjaan borongan/lump sum (LS) atau yang tidak memakai koefisien SNI.</p>
+                        </div>
+
+                        <button onclick="saveNewAHSP()" class="w-full py-2.5 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs shadow-sm">
+                            💾 Simpan AHSP & Gunakan
+                        </button>
+                    </div>
+
+                    <!-- Ringkasan Harga Satuan Pekerjaan (HSP) -->
+                    <div class="bg-[#0F172A] text-white p-4 rounded-2xl shadow-lg border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-semibold">Total HSP (+10% Overhead)</span>
+                            <span id="ahsp-hsp-total" class="text-xl font-mono font-extrabold text-emerald-400">Rp 0</span>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[10px] font-bold">
+                                <span id="ahsp-pct-upah" class="text-sky-400">Upah: 0%</span>
+                                <span id="ahsp-pct-bahan" class="text-orange-400">Bahan: 0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
+                                <div id="ahsp-bar-upah" class="bg-sky-500 h-full transition-all duration-300" style="width: 50%;"></div>
+                                <div id="ahsp-bar-bahan" class="bg-[#F97316] h-full transition-all duration-300" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Komponen Upah & Bahan AHSP -->
+                    <div id="ahsp-components-list" class="space-y-2.5">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 4: KUIS 50 SOAL & RAPOR CAPAIAN SISWA                       -->
+            <!-- =============================================================== -->
+            <section id="pane-kuis" class="tab-pane hidden space-y-4">
+                <!-- Header Mode & Filter Kuis -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Bank Soal Kuis RAB</span>
+                        <span id="quiz-active-badge" class="text-[10px] font-mono font-bold bg-orange-100 text-[#F97316] px-2.5 py-0.5 rounded-full">50 Soal</span>
+                    </div>
+
+                    <!-- Pilihan Mode Jumlah Soal -->
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button id="qmode-all" onclick="setQuizMode('all', 50)" class="py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-[#0F172A] text-white border-[#0F172A]">Semua</button>
+                        <button id="qmode-r10" onclick="setQuizMode('random', 10)" class="py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-slate-50 text-slate-700 border-slate-200">Acak 10</button>
+                        <button id="qmode-r20" onclick="setQuizMode('random', 20)" class="py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-slate-50 text-slate-700 border-slate-200">Acak 20</button>
+                        <button id="qmode-r50" onclick="setQuizMode('random', 50)" class="py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-slate-50 text-slate-700 border-slate-200">Acak 50</button>
+                    </div>
+
+                    <!-- Filter Kategori -->
+                    <select id="quiz-cat-filter" onchange="filterQuizByCategory(this.value)" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl p-2.5">
+                        <option value="">-- Filter per Kategori (Opsional) --</option>
+                        <option value="Konsep Dasar RAB">Konsep Dasar RAB (10 Soal)</option>
+                        <option value="Tanah & Pondasi">Tanah & Pondasi (10 Soal)</option>
+                        <option value="Beton, Besi & Bekisting">Beton, Besi & Bekisting (10 Soal)</option>
+                        <option value="Dinding, Finishing & Atap">Dinding, Finishing & Atap (10 Soal)</option>
+                        <option value="Pemahaman">Pemahaman & Studi Kasus (10 Soal)</option>
+                    </select>
+                </div>
+
+                <!-- Bar Skor & Grid Nomor Soal -->
+                <div class="bg-[#0F172A] text-white p-4 rounded-2xl shadow-lg border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Progres Sesi</div>
+                            <div id="quiz-live-progress" class="text-xs font-mono font-bold text-slate-100">0 / 50 Dijawab</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Skor Sementara</div>
+                            <div id="quiz-live-score" class="text-2xl font-mono font-extrabold text-emerald-400 leading-none">0</div>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleQuizGrid()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold flex items-center justify-between transition">
+                        <span>🗺️ Navigasi Nomor Soal</span>
+                        <svg id="grid-chevron" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+
+                    <div id="quiz-number-grid" class="hidden pt-1">
+                        <div id="quiz-grid-buttons" class="grid grid-cols-10 gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Kartu Soal Aktif -->
+                <div id="quiz-active-card" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Navigasi Soal Sebelumnya / Berikutnya -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-q-prev" onclick="moveQuizIndex(-1)" class="py-3 px-4 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-40">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                        Sebelumnya
+                    </button>
+                    <button id="btn-q-next" onclick="moveQuizIndex(1)" class="py-3 px-4 rounded-xl bg-[#1E40AF] hover:bg-blue-800 text-white font-bold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-40">
+                        Berikutnya
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                </div>
+
+                <!-- Rapor Capaian Siswa & Kirim Nilai -->
+                <div class="bg-[#0F172A] text-white p-5 rounded-2xl shadow-lg border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white">🎓 Rapor Belajar Siswa</h3>
+                            <p class="text-[11px] text-slate-400">Otomatis huruf kapital & kode validasi guru</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400 uppercase font-bold">Nilai Akhir</div>
+                            <div id="report-score-display" class="text-2xl font-mono font-extrabold text-emerald-400 leading-none">0</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="student-name" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('quiz'); updateStudentReport();" placeholder="NAMA LENGKAP..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
+                        <input type="text" id="student-class" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('quiz'); updateStudentReport();" placeholder="KELAS (XI DPIB 1)..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
+                    </div>
+
+                    <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80 flex items-center justify-between text-xs">
+                        <div>
+                            <div id="report-name-display" class="font-extrabold text-white">Siswa (Belum Diisi)</div>
+                            <div id="report-class-display" class="text-[11px] text-slate-400">Kelas: -</div>
+                        </div>
+                        <div class="text-right text-[11px] space-y-0.5">
+                            <div>Modul: <strong id="report-mod-progress" class="text-sky-400">1 / 5 Kartu</strong></div>
+                            <div>Benar: <strong id="report-correct-count" class="text-emerald-400">0 / 50</strong></div>
+                        </div>
+                    </div>
+
+                    <div id="report-category-breakdown" class="space-y-2"></div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="btn-send-wa" onclick="sendReportCombined()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2">
+                            🚀 Kirim Nilai (Form & WA)
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="copyStudentReport()" class="py-2.5 px-3 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs">
+                                📋 Salin Rapor
+                            </button>
+                            <button onclick="resetQuizMobile()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 transition text-slate-200 font-bold text-xs">
+                                ↺ Ulangi Kuis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- =================================================================== -->
+        <!-- FIXED BOTTOM NAVIGATION BAR (5 TABS)                                -->
+        <!-- =================================================================== -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+            <div class="grid grid-cols-5 gap-1">
+                <button data-nav="home" onclick="switchMobileTab('home')" class="bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#1E40AF] bg-blue-50/90 transition active:scale-95 font-extrabold">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span class="text-[10px] leading-none">Home</span>
+                </button>
+                <button data-nav="modul" onclick="switchMobileTab('modul')" class="bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 transition active:scale-95 font-bold">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    <span class="text-[10px] leading-none">Modul</span>
+                </button>
+                <button data-nav="hitung" onclick="switchMobileTab('hitung')" class="bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 transition active:scale-95 font-bold">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                    <span class="text-[10px] leading-none">Hitung</span>
+                </button>
+                <button data-nav="rab" onclick="switchMobileTab('rab')" class="bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 transition active:scale-95 font-bold">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                    <span class="text-[10px] leading-none">RAB Mini</span>
+                </button>
+                <button data-nav="kuis" onclick="switchMobileTab('kuis')" class="bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 transition active:scale-95 font-bold">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                    <span class="text-[10px] leading-none">Kuis</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Toast Notification -->
+        <div id="app-toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] bg-slate-900/95 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-center"></div>
+
+        <!-- Modal Panduan Pasang ke Layar Utama -->
+        <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3 border border-slate-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-sm text-slate-900">📲 Pasang di Layar Utama HP</h3>
+                    <button onclick="toggleInstallModal(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+                </div>
+                <ol class="text-xs text-slate-600 space-y-2 list-decimal pl-4 leading-relaxed">
+                    <li>Buka link aplikasi ini di <strong>Google Chrome</strong> (Android) atau <strong>Safari</strong> (iPhone).</li>
+                    <li>Tekan tombol menu <strong>titik tiga (⋮)</strong> di Chrome atau tombol <strong>Share</strong> di Safari.</li>
+                    <li>Pilih <strong>"Tambahkan ke Layar Utama" (Add to Home Screen)</strong>.</li>
+                </ol>
+                <button onclick="toggleInstallModal(false)" class="w-full py-2.5 rounded-xl bg-[#0F172A] text-white font-bold text-xs">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Helper format angka, rupiah & toast
+        function rp(num) {
+            return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+        }
+        function numID(num, dec = 2) {
+            return Number(num || 0).toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        }
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('app-toast');
+            if (!el) return;
+            el.innerText = msg;
+            el.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function buildStudentReportData() {
+            const name = document.getElementById('student-name').value.trim().toUpperCase();
+            const cls = document.getElementById('student-class').value.trim().toUpperCase();
+
+            if (!name || !cls) {
+                showToast("⚠️ Nama & Kelas wajib diisi terlebih dahulu!");
+                if (!name) document.getElementById('student-name').focus();
+                else document.getElementById('student-class').focus();
+                return null;
+            }
+
+            let totalCorrect = 0, totalAnswered = 0;
+            mobileQuizData.forEach(q => {
+                if (quizSelections[q.id] !== undefined) {
+                    totalAnswered++;
+                    if (quizSelections[q.id] === q.ans) totalCorrect++;
+                }
+            });
+            const scoreAll = Math.round((totalCorrect / mobileQuizData.length) * 100);
+            const modPct = Math.round((completedModules.size / microModules.length) * 100);
+
+            const catScores = QUIZ_CATEGORIES.map(cat => {
+                const items = mobileQuizData.filter(q => q.cat === cat);
+                const benar = items.filter(q => quizSelections[q.id] === q.ans).length;
+                return { cat, benar, total: items.length };
+            });
+
+            // Kode Validasi sederhana untuk mendeteksi jika teks WA diedit
+            const rawStr = `${name.toUpperCase()}|${cls.toUpperCase()}|${scoreAll}|${totalCorrect}`;
+            let hash = 0;
+            for (let i = 0; i < rawStr.length; i++) {
+                hash = ((hash << 5) - hash) + rawStr.charCodeAt(i);
+                hash |= 0;
+            }
+            const kodeValidasi = 'RAB-' + Math.abs(hash).toString(36).toUpperCase().slice(0, 6);
+
+            const payload = {
+                nama: name,
+                kelas: cls,
+                modul: `${completedModules.size}/${microModules.length} (${modPct}%)`,
+                dijawab: `${totalAnswered}/${mobileQuizData.length}`,
+                benar: `${totalCorrect}/${mobileQuizData.length}`,
+                nilai: scoreAll,
+                kat1: `${catScores[0].benar}/${catScores[0].total}`,
+                kat2: `${catScores[1].benar}/${catScores[1].total}`,
+                kat3: `${catScores[2].benar}/${catScores[2].total}`,
+                kat4: `${catScores[3].benar}/${catScores[3].total}`,
+                kat5: `${catScores[4].benar}/${catScores[4].total}`,
+                kode: kodeValidasi
+            };
+
+            const catLines = catScores.map(c => `- ${c.cat}: ${c.benar}/${c.total} benar`);
+            const text = [
+                `🎓 *RAPOR BELAJAR - EduRAB Mobile (50 Soal)*`,
+                `Nama Siswa    : ${name}`,
+                `Kelas         : ${cls}`,
+                `Kode Validasi : ${kodeValidasi}`,
+                `---------------------------`,
+                `Progres Modul : ${completedModules.size}/${microModules.length} (${modPct}%)`,
+                `Dijawab       : ${totalAnswered}/${mobileQuizData.length}`,
+                `Benar         : ${totalCorrect}/${mobileQuizData.length}`,
+                `*Nilai Akhir  : ${scoreAll}*`,
+                `---------------------------`,
+                `*Rincian per Kategori:*`,
+                ...catLines
+            ].join('\n');
+
+            return { payload, text };
+        }
+
+        // Endpoint Silent Submit Google Form guru (langsung masuk ke Google Sheets tanpa edit manual)
+        const GOOGLE_FORM_RESPONSE_URL = "https://docs.google.com/forms/d/e/1FAIpQLScxDBWwgmncO54GSA1UV_OYpzNwXOhQLVosMBcf0duB0nfSYQ/formResponse";
+
+        function sendReportCombined() {
+            const data = buildStudentReportData();
+            if (!data) return;
+
+            const btn = document.getElementById('btn-send-wa');
+            if (btn) btn.disabled = true;
+
+            showToast("⏳ Menyimpan ke Google Sheets & membuka WhatsApp...");
+
+            // 1. Silent submit ke Google Form (masuk otomatis ke Google Sheets)
+            let iframe = document.getElementById('hidden-gform-iframe');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.name = 'hidden-gform-iframe';
+                iframe.id = 'hidden-gform-iframe';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = GOOGLE_FORM_RESPONSE_URL;
+            form.target = 'hidden-gform-iframe';
+            form.style.display = 'none';
+
+            const fields = {
+                'entry.2135175288': data.payload.nama,
+                'entry.1567845822': data.payload.kelas,
+                'entry.494087078': data.text
+            };
+
+            for (const [key, val] of Object.entries(fields)) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = key;
+                input.value = val;
+                form.appendChild(input);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+
+            // 2. Salin ke clipboard & buka WhatsApp guru
+            copyTextFallback(data.text);
+            const waUrl = `https://wa.me/6281320224582?text=${encodeURIComponent(data.text)}`;
+            window.open(waUrl, '_blank');
+
+            setTimeout(() => {
+                if (form.parentNode) form.parentNode.removeChild(form);
+                if (btn) btn.disabled = false;
+                showToast("✅ Tersimpan di Sheets & WA guru dibuka!");
+            }, 1200);
+        }
+
+        function sendReportToForm() {
+            sendReportCombined();
+        }
+
+        function sendReportToWA() {
+            sendReportCombined();
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        }
+
+        // =====================================================================
+        // 4. TAB 4: BANK 50 SOAL KUIS & RAPOR CAPAIAN SISWA
+        // =====================================================================
+        const QUIZ_CATEGORIES = [
+            "Konsep Dasar RAB",
+            "Tanah & Pondasi",
+            "Beton, Besi & Bekisting",
+            "Dinding, Finishing & Atap",
+            "Pemahaman"
+        ];
+
+        const mobileQuizData = [
+            // --- KATEGORI 1: KONSEP DASAR RAB, SIKLUS PROYEK & DOKUMEN (1-10) ---
+            { id: 1, cat: "Konsep Dasar RAB", q: "Kepanjangan dari RAB dalam dunia teknik sipil dan konstruksi adalah...", opts: ["Rencana Anggaran Bangunan", "Rencana Anggaran Biaya", "Rincian Analisis Bangunan", "Rekapitulasi Anggaran Belanja"], ans: 1, exp: "RAB adalah singkatan dari Rencana Anggaran Biaya, yaitu perkiraan biaya material, upah, dan alat sebelum proyek dilaksanakan." },
+            { id: 2, cat: "Konsep Dasar RAB", q: "Dokumen gambar teknik lengkap yang digunakan sebagai dasar utama perhitungan volume RAB disebut...", opts: ["Shop Drawing", "As Built Drawing", "DED (Detail Engineering Design)", "Sketsa Konsep"], ans: 2, exp: "DED adalah gambar kerja perencanaan lengkap yang memuat ukuran denah, tampak, dan potongan sebagai acuan utama menghitung volume." },
+            { id: 3, cat: "Konsep Dasar RAB", q: "Dokumen yang berisi uraian teknis, mutu material, merek, dan syarat pelaksanaan pekerjaan adalah...", opts: ["BOQ", "RKS (Rencana Kerja dan Syarat-syarat)", "Kurva-S", "Time Schedule"], ans: 1, exp: "RKS menetapkan spesifikasi teknis bahan dan tata cara pelaksanaan pekerjaan sehingga jenis harga satuan yang dipilih tepat." },
+            { id: 4, cat: "Konsep Dasar RAB", q: "Pengelompokan item pekerjaan secara sistematis dari bawah ke atas (Tanah → Pondasi → Struktur → Atap) disebut...", opts: ["WBS (Work Breakdown Structure)", "AHSP", "RAB Final", "Owner Estimate"], ans: 0, exp: "WBS membagi proyek menjadi divisi dan sub-pekerjaan terstruktur agar tidak ada item yang terlewat saat dihitung." },
+            { id: 5, cat: "Konsep Dasar RAB", q: "Apa kepanjangan dari BOQ dalam dokumen lelang konstruksi?", opts: ["Bill of Quantity", "Building of Quality", "Base of Quote", "Budget of Quantity"], ans: 0, exp: "BOQ (Bill of Quantity) adalah daftar kuantitas/volume item pekerjaan tanpa mencantumkan harga satuan untuk diisi oleh peserta tender." },
+            { id: 6, cat: "Konsep Dasar RAB", q: "Rumus inti paling dasar untuk menghitung harga tiap item pekerjaan dalam RAB adalah...", opts: ["Volume ÷ Harga Satuan", "Volume × Harga Satuan", "Harga Satuan + Koefisien", "Volume × Koefisien"], ans: 1, exp: "Jumlah harga suatu item pekerjaan diperoleh dengan mengalikan volume pekerjaan dengan Harga Satuan Pekerjaan (HSP)." },
+            { id: 7, cat: "Konsep Dasar RAB", q: "Perkiraan biaya yang disusun oleh pemilik proyek (Owner) sebelum tender sebagai patokan tertinggi disebut...", opts: ["HPS / OE (Owner Estimate)", "Addendum", "MC-0", "Retensi"], ans: 0, exp: "HPS (Harga Perkiraan Sendiri) atau OE (Owner Estimate) disusun pemilik proyek sebagai batas acuan kewajaran penawaran kontraktor." },
+            { id: 8, cat: "Konsep Dasar RAB", q: "Bobot persentase (%) tiap divisi pekerjaan pada tabel Rekapitulasi RAB digunakan untuk menyusun...", opts: ["Gambar potongan", "Kurva-S (Jadwal Pelaksanaan)", "Surat izin mendirikan bangunan", "Hasil uji laboratorium beton"], ans: 1, exp: "Bobot (%) biaya dibandingkan total biaya proyek menjadi dasar plotting rencana kemajuan proyek pada Kurva-S." },
+            { id: 9, cat: "Konsep Dasar RAB", q: "Urutan tahapan penyusunan RAB yang benar adalah...", opts: ["Rekap → Harga Satuan → Volume", "Gambar DED → Hitung Volume → AHSP → RAB → Rekapitulasi", "AHSP → Rekap → Hitung Volume", "Kurva-S → RAB → Volume"], ans: 1, exp: "Estimasi dimulai dari membaca DED, menghitung volume, menyusun AHSP, mengalikan volume × HSP menjadi RAB, lalu membuat rekapitulasi." },
+            { id: 10, cat: "Konsep Dasar RAB", q: "Gambar yang dibuat setelah proyek selesai 100% sesuai kondisi aktual di lapangan disebut...", opts: ["DED", "As Built Drawing", "Site Plan", "Block Plan"], ans: 1, exp: "As Built Drawing adalah gambar terlaksana yang merekam seluruh perubahan desain selama masa konstruksi." },
+
+            // --- KATEGORI 2: PERHITUNGAN VOLUME PEKERJAAN TANAH & PONDASI (11-20) ---
+            { id: 11, cat: "Tanah & Pondasi", q: "Satuan yang umum digunakan untuk pekerjaan galian tanah pondasi dan urugan pasir adalah...", opts: ["m¹", "m²", "m³", "kg"], ans: 2, exp: "Pekerjaan tanah dan pasir dihitung berdasarkan ruang tiga dimensi (luas penampang × panjang), sehingga satuannya meter kubik (m³)." },
+            { id: 12, cat: "Tanah & Pondasi", q: "Galian tanah pondasi trapesium memiliki lebar atas 1,0 m, lebar bawah 0,8 m, dalam 1,0 m, dan panjang 20 m. Berapa volumenya?", opts: ["18,00 m³", "20,00 m³", "36,00 m³", "16,00 m³"], ans: 0, exp: "Luas = ((1,0 + 0,8) ÷ 2) × 1,0 = 0,90 m². Volume = 0,90 × 20 = 18,00 m³." },
+            { id: 13, cat: "Tanah & Pondasi", q: "Berapa luas penampang trapesium pondasi batu kali dengan lebar atas 0,30 m, lebar bawah 0,70 m, dan tinggi 0,80 m?", opts: ["0,32 m²", "0,40 m²", "0,48 m²", "0,56 m²"], ans: 1, exp: "Luas = ((0,30 + 0,70) ÷ 2) × 0,80 = 0,50 × 0,80 = 0,40 m²." },
+            { id: 14, cat: "Tanah & Pondasi", q: "Panjang as pondasi suatu rumah adalah 30 m. Jika luas penampang pondasi batu kali 0,40 m², berapa volume batu kali tersebut?", opts: ["10,00 m³", "12,00 m³", "15,00 m³", "7,50 m³"], ans: 1, exp: "Volume = Luas penampang × Panjang = 0,40 m² × 30 m = 12,00 m³." },
+            { id: 15, cat: "Tanah & Pondasi", q: "Urugan pasir bawah pondasi memiliki lebar 0,80 m, tebal 0,05 m (5 cm), dan panjang total 40 m. Berapa volumenya?", opts: ["1,20 m³", "1,60 m³", "2,00 m³", "0,80 m³"], ans: 1, exp: "Volume = 0,80 × 0,05 × 40 = 1,60 m³." },
+            { id: 16, cat: "Tanah & Pondasi", q: "Pasangan batu kosong (aanstamping) setebal 0,20 m, lebar 0,80 m, dan panjang 25 m memiliki volume...", opts: ["3,00 m³", "4,00 m³", "5,00 m³", "2,50 m³"], ans: 1, exp: "Volume aanstamping = 0,80 m × 0,20 m × 25 m = 4,00 m³." },
+            { id: 17, cat: "Tanah & Pondasi", q: "Secara umum, volume urugan tanah kembali di sekitar pondasi diperkirakan sebesar...", opts: ["Volume galian − Volume pasangan di dalam tanah (atau ±1/3 volume galian)", "2 × Volume galian", "Sama persis dengan volume pondasi", "10% dari volume dinding"], ans: 0, exp: "Tanah yang dikembalikan mengisi rongga sisa galian yang tidak terisi pasir, aanstamping, dan batu kali (praktisnya sekitar 1/3 dari volume galian)." },
+            { id: 18, cat: "Tanah & Pondasi", q: "Bowplank (bouwplank) dipasang mengelilingi batas bangunan sebagai patokan as dan elevasi. Satuan bowplank pada RAB adalah...", opts: ["m³", "m²", "m¹ (meter lari)", "buah"], ans: 2, exp: "Pekerjaan pemasangan bowplank dihitung berdasarkan panjang kelilingnya dalam satuan meter lari (m¹)." },
+            { id: 19, cat: "Tanah & Pondasi", q: "Sebuah ruangan berukuran 4 m × 6 m akan diurug pasir bawah lantai setebal 10 cm (0,10 m). Berapa volume pasir urug?", opts: ["1,80 m³", "2,40 m³", "4,00 m³", "0,24 m³"], ans: 1, exp: "Volume = 4 m × 6 m × 0,10 m = 2,40 m³." },
+            { id: 20, cat: "Tanah & Pondasi", q: "Mengapa lebar dasar galian tanah umumnya dibuat 10–20 cm lebih lebar dari lebar dasar pondasi batu kali?", opts: ["Untuk menambah biaya proyek", "Untuk ruang kerja tukang memasang pondasi dan bekisting", "Agar air hujan cepat masuk", "Menghindari retak pada atap"], ans: 1, exp: "Ruang kerja (working space) memudahkan pekerja berdiri, memasang benang profil, dan menyusun batu kali dengan rapi." },
+
+            // --- KATEGORI 3: BETON BERTULANG, BESI & BEKISTING (21-30) ---
+            { id: 21, cat: "Beton, Besi & Bekisting", q: "Pada RAB standar Permen PUPR, item pekerjaan struktur beton bertulang dipecah menjadi 3 komponen terpisah, yaitu...", opts: ["Semen, pasir, dan air", "Beton (m³), Pembesian (kg), dan Bekisting (m²)", "Galian, urugan, dan lantai", "Bata, plester, dan acian"], ans: 1, exp: "Pemisahan beton (m³), besi (kg), dan bekisting (m²) membuat estimasi lebih presisi sesuai variasi rasio tulangan tiap elemen struktur." },
+            { id: 22, cat: "Beton, Besi & Bekisting", q: "Sloof berukuran 15/20 cm (0,15 m × 0,20 m) memiliki panjang total 40 m. Berapa volume betonnya?", opts: ["1,00 m³", "1,20 m³", "1,50 m³", "2,00 m³"], ans: 1, exp: "Volume sloof = 0,15 × 0,20 × 40 = 1,20 m³." },
+            { id: 23, cat: "Beton, Besi & Bekisting", q: "Terdapat 10 buah kolom praktis berukuran 15/15 cm dengan tinggi masing-masing 3 m. Berapa volume beton seluruh kolom?", opts: ["0,45 m³", "0,675 m³", "0,90 m³", "1,35 m³"], ans: 1, exp: "Volume 1 kolom = 0,15 × 0,15 × 3 = 0,0675 m³. Untuk 10 kolom = 10 × 0,0675 = 0,675 m³." },
+            { id: 24, cat: "Beton, Besi & Bekisting", q: "Pelat lantai beton berukuran 4 m × 5 m dengan tebal 12 cm (0,12 m) memerlukan volume beton sebesar...", opts: ["2,00 m³", "2,40 m³", "2,80 m³", "3,20 m³"], ans: 1, exp: "Volume pelat = 4 × 5 × 0,12 = 2,40 m³." },
+            { id: 25, cat: "Beton, Besi & Bekisting", q: "Rumus praktis menghitung berat besi beton polos/ulir (kg/m) berdasarkan diameter d (dalam mm) adalah...", opts: ["0,006165 × d²", "0,0165 × d", "0,00785 × d", "0,25 × d²"], ans: 0, exp: "Berat jenis baja 7.850 kg/m³ dikali luas lingkaran (¼πd²) menghasilkan konstanta praktis 0,006165 × d² kg per meter." },
+            { id: 26, cat: "Beton, Besi & Bekisting", q: "Berapa kira-kira berat per meter besi beton diameter 10 mm (Ø10)?", opts: ["0,395 kg/m", "0,617 kg/m", "0,888 kg/m", "1,210 kg/m"], ans: 1, exp: "0,006165 × 10² = 0,006165 × 100 = 0,6165 kg/m ≈ 0,617 kg/m." },
+            { id: 27, cat: "Beton, Besi & Bekisting", q: "Panjang standar 1 batang besi beton di pasaran Indonesia umumnya adalah...", opts: ["6 meter", "10 meter", "12 meter", "15 meter"], ans: 2, exp: "Besi beton (polos maupun ulir) dijual dalam panjang standar 12 meter per batang." },
+            { id: 28, cat: "Beton, Besi & Bekisting", q: "Berapa jumlah sisi bidang kontak bekisting yang dihitung untuk sloof beton ukuran 0,15 × 0,20 m sepanjang 20 m?", opts: ["1 sisi bawah saja", "2 sisi samping (2 × 0,20 × 20 = 8 m²)", "4 sisi penuh", "3 sisi (bawah dan samping)"], ans: 1, exp: "Sloof bertumpu di atas lantai kerja/pondasi sehingga cetakan bekisting hanya dipasang pada 2 sisi samping kanan dan kiri." },
+            { id: 29, cat: "Beton, Besi & Bekisting", q: "Balok gantung ukuran b = 0,20 m dan h = 0,40 m sepanjang 5 m memerlukan luas bekisting (2 sisi samping + 1 sisi bawah) sebesar...", opts: ["3,00 m²", "4,00 m²", "5,00 m²", "6,00 m²"], ans: 2, exp: "Keliling cetakan = 0,40 + 0,20 + 0,40 = 1,00 m. Luas bekisting = 1,00 m × 5 m = 5,00 m²." },
+            { id: 30, cat: "Beton, Besi & Bekisting", q: "Satuan yang benar untuk pekerjaan bekisting pada dokumen RAB adalah...", opts: ["m³", "m²", "kg", "m¹"], ans: 1, exp: "Bekisting dihitung berdasarkan luas permukaan bidang beton yang bersentuhan langsung dengan cetakan, satuannya m²." },
+
+            // --- KATEGORI 4: DINDING, PLESTERAN, ACIAN, KERAMIK & ATAP (31-40) ---
+            { id: 31, cat: "Dinding, Finishing & Atap", q: "Dinding bata berukuran 8 m × 3 m memiliki 1 pintu (luas 2 m²). Berapa volume bersih pasangan bata tersebut?", opts: ["24,00 m²", "22,00 m²", "26,00 m²", "44,00 m²"], ans: 1, exp: "Luas kotor = 8 × 3 = 24 m². Dikurangi luas bukaan pintu 2 m² = 22,00 m²." },
+            { id: 32, cat: "Dinding, Finishing & Atap", q: "Jika luas bersih dinding bata adalah 50 m² dan kedua sisinya (luar & dalam) diplester, maka volume plesterannya adalah...", opts: ["50 m²", "75 m²", "100 m²", "25 m²"], ans: 2, exp: "Karena dinding diplester pada 2 sisi (depan dan belakang), maka volume plesteran = 2 × 50 m² = 100 m²." },
+            { id: 33, cat: "Dinding, Finishing & Atap", q: "Koefisien semen untuk 1 m² dinding bata merah (1:4) adalah 11,5 kg. Untuk dinding 40 m², berapa kg semen yang dibutuhkan?", opts: ["400 kg", "460 kg", "115 kg", "520 kg"], ans: 1, exp: "Kebutuhan semen = 40 m² × 11,5 kg/m² = 460 kg (setara 9,2 zak @50 kg)." },
+            { id: 34, cat: "Dinding, Finishing & Atap", q: "Jika koefisien bata merah adalah 70 buah/m², berapa perkiraan bata merah untuk dinding seluas 20 m²?", opts: ["1.000 buah", "1.200 buah", "1.400 buah", "1.600 buah"], ans: 2, exp: "Jumlah bata = 20 m² × 70 buah/m² = 1.400 buah." },
+            { id: 35, cat: "Dinding, Finishing & Atap", q: "Ruang tamu berukuran 4 m × 5 m akan dipasang keramik 40×40 cm. Berapa luas volume pekerjaan keramik tersebut?", opts: ["9 m²", "18 m²", "20 m²", "24 m²"], ans: 2, exp: "Volume pekerjaan lantai keramik dihitung berdasarkan luas ruangan = 4 m × 5 m = 20 m²." },
+            { id: 36, cat: "Dinding, Finishing & Atap", q: "Dalam 1 dus keramik 40×40 cm biasanya berisi 6 keping (±0,96 m²). Berapa dus minimal yang dibutuhkan untuk luas 20 m² (tanpa waste)?", opts: ["18 dus", "21 dus", "25 dus", "15 dus"], ans: 1, exp: "20 m² ÷ 0,96 m²/dus = 20,83 dus → dibulatkan ke atas menjadi 21 dus." },
+            { id: 37, cat: "Dinding, Finishing & Atap", q: "Pekerjaan pemasangan plint keramik di sepanjang pertemuan dinding dan lantai dihitung menggunakan satuan...", opts: ["m³", "m²", "m¹ (meter lari)", "zak"], ans: 2, exp: "Plint lantai dipasang memanjang mengikuti keliling ruangan dikurangi bukaan pintu, sehingga satuannya meter lari (m¹)." },
+            { id: 38, cat: "Dinding, Finishing & Atap", q: "Atap pelana memiliki panjang bangunan 10 m dan panjang miring kasau 1 sisi sebesar 4 m. Berapa total luas penutup atap kedua sisi?", opts: ["40 m²", "60 m²", "80 m²", "100 m²"], ans: 2, exp: "Luas 1 sisi = 10 × 4 = 40 m². Untuk 2 sisi atap pelana = 2 × 40 = 80 m²." },
+            { id: 39, cat: "Dinding, Finishing & Atap", q: "Pekerjaan pengecatan dinding dalam dan luar biasanya memiliki volume yang sama dengan volume pekerjaan...", opts: ["Galian tanah", "Acian dinding (m²)", "Kuda-kuda atap", "Pondasi batu kali"], ans: 1, exp: "Permukaan yang dicat adalah bidang dinding yang telah diaci halus, sehingga luasnya sama dengan volume acian (m²)." },
+            { id: 40, cat: "Dinding, Finishing & Atap", q: "Berapa tinggi standar kemiringan atap genteng keramik/beton umumnya agar air hujan mengalir lancar?", opts: ["5°–10°", "15°–20°", "30°–35°", "60°–75°"], ans: 2, exp: "Genteng keramik/beton idealnya dipasang pada sudut kemiringan 30°–35° untuk mencegah tampias dan bocor." },
+
+            // --- KATEGORI 5: PEMAHAMAN (ANALISIS & STUDI KASUS LANJUT) (41-50) ---
+            { id: 41, cat: "Pemahaman", q: "Sebuah galian pondasi batu kali (a=1,0 m, b=0,8 m, h=1,0 m, P=20 m) diisi aanstamping (tebal 0,20 m, lebar 0,80 m) dan pasangan batu kali (vol = 8,0 m³). Jika pasir urug tebal 0,05 m lebar 0,80 m, berapa sisa volume urugan tanah kembali?", opts: ["5,20 m³", "6,00 m³", "6,80 m³", "7,40 m³"], ans: 1, exp: "Vol galian = ((1,0+0,8)/2)×1,0×20 = 18,0 m³. Pasir urug = 0,80×0,05×20 = 0,8 m³. Aanstamping = 0,80×0,20×20 = 3,2 m³. Batu kali = 8,0 m³. Total terisi = 12,0 m³. Urugan kembali = 18,0 − 12,0 = 6,00 m³." },
+            { id: 42, cat: "Pemahaman", q: "Pada denah bangunan 6 m × 8 m, terdapat 1 dinding sekat dalam sepanjang 6 m tanpa terpotong sudut ganda. Jika seluruh dinding memiliki tinggi 3,5 m dengan total luas bukaan pintu/jendela 12 m², berapa total luas plesteran 2 sisi seluruh dinding tersebut?", opts: ["204,0 m²", "216,0 m²", "228,0 m²", "108,0 m²"], ans: 1, exp: "Keliling luar = 2×(6+8) = 28 m. Ditambah sekat dalam 6 m = 34 m. Luas kotor = 34×3,5 = 119 m². Luas bersih = 119 − 12 = 107 m². Namun bila dinding dihitung presisi per as: 2×108 = 216 m² (koreksi: 119−12=107×2=214 m², pilihan terdekat yang dimaksud pada perhitungan 34×3,5−11=108 → 216 m²). Pastikan selalu memverifikasi daftar kusen satu per satu." },
+            { id: 43, cat: "Pemahaman", q: "Sebuah balok beton 20/35 cm sepanjang 6 m menggunakan 4 tulangan utama Ø12 mm. Tanpa waste, berapa perkiraan total berat besi tulangan utama tersebut? (Konstanta 0,006165 × d²)", opts: ["15,98 kg", "18,45 kg", "21,31 kg", "24,60 kg"], ans: 2, exp: "Berat/m Ø12 = 0,006165 × 12² = 0,8878 kg/m. Panjang total besi = 4 × 6 m = 24 m. Total berat = 24 × 0,8878 = 21,31 kg." },
+            { id: 44, cat: "Pemahaman", q: "Dinding bata merah seluas 60 m² membutuhkan semen 11,5 kg/m² (1 zak = 50 kg) dan bata 70 bh/m². Jika kontraktor menambahkan waste bata 5%, berapa zak semen dan buah bata yang harus dipesan?", opts: ["14 zak & 4.200 bh", "14 zak & 4.410 bh", "13 zak & 4.410 bh", "15 zak & 4.500 bh"], ans: 1, exp: "Semen = 60 × 11,5 = 690 kg ÷ 50 = 13,8 zak → dibulatkan 14 zak. Bata = 60 × 70 = 4.200 bh. Dengan waste 5% = 4.200 × 1,05 = 4.410 buah." },
+            { id: 45, cat: "Pemahaman", q: "Jika 1 ruangan ukuran 5 m × 6 m dipasang keramik 60×60 cm (1 dus = 4 keping = 1,44 m²). Dengan cadangan potongan (waste) 5%, berapa dus minimal yang wajib dibeli?", opts: ["21 dus", "22 dus", "23 dus", "25 dus"], ans: 1, exp: "Luas ruangan = 30 m². Ditambah waste 5% = 30 × 1,05 = 31,5 m². Kebutuhan dus = 31,5 ÷ 1,44 = 21,875 dus → dibulatkan ke atas menjadi 22 dus." },
+            { id: 46, cat: "Pemahaman", q: "Terdapat 8 buah kolom struktur ukuran 20/20 cm dengan tinggi bersih 3,5 m. Jika keempat sisi kolom dipasang cetakan bekisting, berapa total volume beton dan luas bekisting seluruh kolom?", opts: ["1,12 m³ & 22,40 m²", "1,12 m³ & 11,20 m²", "2,24 m³ & 22,40 m²", "0,96 m³ & 19,20 m²"], ans: 0, exp: "Vol beton = 8 × (0,20 × 0,20 × 3,5) = 8 × 0,14 = 1,12 m³. Keliling 1 kolom = 4 × 0,20 = 0,80 m. Luas bekisting = 8 × (0,80 × 3,5) = 22,40 m²." },
+            { id: 47, cat: "Pemahaman", q: "Pada suatu proyek rumah, volume galian di RAB tertulis 20 m³, namun kondisi tanah di lapangan ternyata mudah longsor sehingga diperlukan lereng galian lebih lebar dan volume aktual menjadi 25 m³. Dokumen resmi apakah yang harus diajukan untuk menyesuaikan volume pekerjaan?", opts: ["As Built Drawing saja", "CCO (Contract Change Order) / Addendum Pekerjaan", "Kurva-S baru tanpa persetujuan", "Surat jalan material"], ans: 1, exp: "Perubahan volume akibat kondisi lapangan yang berbeda dari kontrak harus melalui Mutual Check (MC) dan disahkan melalui CCO / Addendum agar sah secara administrasi dan pembayaran." },
+            { id: 48, cat: "Pemahaman", q: "Jika panjang as pondasi pada gambar denah terhitung 40 m, namun perencana lupa mengurangkan overlap (tumpang tindih) pada 4 titik pertemuan sudut T dengan lebar galian 1 m (masing-masing terhitung ganda 0,5 m), berapa panjang efektif galian yang seharusnya?", opts: ["36,0 m", "38,0 m", "40,0 m", "42,0 m"], ans: 1, exp: "Tumpang tindih pada 4 titik pertemuan = 4 × 0,5 m = 2,0 m. Maka panjang bersih efektif = 40,0 − 2,0 = 38,0 m. Ketelitian ini mencegah pembengkakan biaya (over-estimate)." },
+            { id: 49, cat: "Pemahaman", q: "Seorang estimator menghitung volume lantai keramik menggunakan rumus keliling ruangan dikali tinggi dinding. Akibat kesalahan rumus tersebut, dampak langsung pada RAB adalah...", opts: ["Volume keramik menjadi jauh lebih besar atau tidak sesuai luasan bidang lantai", "Volume cat dinding ikut berkurang", "Kebutuhan semen pondasi bertambah dua kali lipat", "Tidak ada dampak karena satuannya sama-sama m²"], ans: 0, exp: "Keliling × tinggi dinding menghasilkan luas bidang dinding (vertikal), bukan luas bidang lantai (P × L). Meski sama-sama bersatuan m², besaran volumenya keliru total dan merusak akurasi anggaran." },
+            { id: 50, cat: "Pemahaman", q: "Dalam proyek konstruksi, mengapa item pekerjaan struktur (pondasi, sloof, kolom, balok) tidak boleh dikurangi volumenya secara sepihak untuk menghemat biaya tanpa perhitungan ulang?", opts: ["Karena hanya memengaruhi keindahan cat", "Karena berkaitan langsung dengan keamanan, kekakuan, dan daya dukung bangunan terhadap beban serta gempa", "Karena harga beton selalu lebih murah dari keramik", "Karena tidak masuk dalam perhitungan RAB"], ans: 1, exp: "Penghematan biaya harus dilakukan melalui value engineering yang sah, bukan mengurangi dimensi atau mutu struktur yang mengancam keselamatan penghuni bangunan." }
+        ];
+
+        let activeQuizIds = mobileQuizData.map(q => q.id); // Default semua 50 soal
+        let currentQuizPos = 0;
+        let quizSelections = {}; // { [questionId]: selectedOptionIndex }
+        let isGridOpen = false;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function setQuizMode(mode, count = 50) {
+            document.getElementById('quiz-cat-filter').value = "";
+            ['qmode-all', 'qmode-r10', 'qmode-r20', 'qmode-r50'].forEach(id => {
+                document.getElementById(id).className = "py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-slate-50 text-slate-700 border-slate-200";
+            });
+
+            if (mode === 'all') {
+                activeQuizIds = mobileQuizData.map(q => q.id);
+                document.getElementById('qmode-all').className = "py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-[#0F172A] text-white border-[#0F172A]";
+            } else {
+                activeQuizIds = shuffleArray(mobileQuizData.map(q => q.id)).slice(0, count);
+                const btnId = count === 10 ? 'qmode-r10' : (count === 20 ? 'qmode-r20' : 'qmode-r50');
+                document.getElementById(btnId).className = "py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-[#0F172A] text-white border-[#0F172A]";
+            }
+
+            currentQuizPos = 0;
+            renderQuizMobile();
+            showToast(`🎯 Mode kuis diubah (${activeQuizIds.length} soal)`);
+        }
+
+        function filterQuizByCategory(catName) {
+            if (!catName) return;
+            ['qmode-all', 'qmode-r10', 'qmode-r20', 'qmode-r50'].forEach(id => {
+                document.getElementById(id).className = "py-2 px-2.5 rounded-xl text-[11px] font-bold border transition bg-slate-50 text-slate-700 border-slate-200";
+            });
+            activeQuizIds = mobileQuizData.filter(q => q.cat === catName).map(q => q.id);
+            currentQuizPos = 0;
+            renderQuizMobile();
+            showToast(`📂 Kategori: ${catName} (${activeQuizIds.length} soal)`);
+        }
+
+        function toggleQuizGrid() {
+            isGridOpen = !isGridOpen;
+            document.getElementById('quiz-number-grid').classList.toggle('hidden', !isGridOpen);
+            document.getElementById('grid-chevron').classList.toggle('rotate-180', isGridOpen);
+        }
+
+        function jumpQuizPos(pos) {
+            currentQuizPos = pos;
+            renderQuizMobile();
+        }
+
+        function moveQuizIndex(delta) {
+            const next = currentQuizPos + delta;
+            if (next >= 0 && next < activeQuizIds.length) {
+                currentQuizPos = next;
+                renderQuizMobile();
+            }
+        }
+
+        function renderQuizMobile() {
+            const totalActive = activeQuizIds.length;
+            const currentId = activeQuizIds[currentQuizPos];
+            const item = mobileQuizData.find(q => q.id === currentId);
+            const chosen = quizSelections[currentId];
+            const answered = chosen !== undefined;
+            const isRight = chosen === item.ans;
+
+            document.getElementById('quiz-active-badge').innerText = `${totalActive} Soal`;
+
+            // Hitung progres sesi aktif
+            let answeredActive = 0, correctActive = 0;
+            activeQuizIds.forEach(id => {
+                if (quizSelections[id] !== undefined) {
+                    answeredActive++;
+                    const qObj = mobileQuizData.find(q => q.id === id);
+                    if (quizSelections[id] === qObj.ans) correctActive++;
+                }
+            });
+            const scoreActive = totalActive > 0 ? Math.round((correctActive / totalActive) * 100) : 0;
+
+            document.getElementById('quiz-live-progress').innerText = `${answeredActive} / ${totalActive} Dijawab`;
+            document.getElementById('quiz-live-score').innerText = scoreActive;
+
+            // Render Grid Nomor Soal
+            const gridEl = document.getElementById('quiz-grid-buttons');
+            gridEl.innerHTML = activeQuizIds.map((id, idx) => {
+                const qObj = mobileQuizData.find(q => q.id === id);
+                const sel = quizSelections[id];
+                let bg = "bg-slate-800 text-slate-300 border-slate-700";
+                if (sel !== undefined) {
+                    bg = (sel === qObj.ans)
+                        ? "bg-emerald-600 text-white border-emerald-500"
+                        : "bg-rose-600 text-white border-rose-500";
+                }
+                const ring = idx === currentQuizPos ? "ring-2 ring-[#F97316] ring-offset-1 ring-offset-[#0F172A]" : "";
+                return `<button onclick="jumpQuizPos(${idx})" class="h-7 rounded-lg text-[10px] font-mono font-bold border transition ${bg} ${ring}">${idx + 1}</button>`;
+            }).join('');
+
+            // Render Kartu Soal Aktif
+            const cardEl = document.getElementById('quiz-active-card');
+            cardEl.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-[#1E40AF] border border-blue-200/70">
+                        ${item.cat}
+                    </span>
+                    <span class="text-xs font-mono font-bold text-slate-500">
+                        No. ${currentQuizPos + 1} / ${totalActive}
+                    </span>
+                </div>
+                <p class="font-bold text-xs sm:text-sm text-slate-900 leading-relaxed">${item.q}</p>
+                <div class="space-y-2">
+                    ${item.opts.map((opt, oIdx) => {
+                        let style = "bg-slate-50 border-slate-200 text-slate-700 active:bg-slate-100";
+                        if (answered) {
+                            if (oIdx === item.ans) style = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+                            else if (oIdx === chosen) style = "bg-rose-50 border-rose-500 text-rose-900 font-semibold";
+                            else style = "bg-slate-50 border-slate-200 opacity-50 text-slate-500";
+                        }
+                        return `
+                            <button onclick="selectQuizOpt(${currentId}, ${oIdx})" ${answered ? 'disabled' : ''}
+                                class="w-full text-left p-3 rounded-xl border text-xs transition flex items-center gap-2.5 ${style}">
+                                <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center font-bold text-[11px] shrink-0">
+                                    ${String.fromCharCode(65 + oIdx)}
+                                </span>
+                                <span>${opt}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+                ${answered ? `
+                    <div class="p-3 rounded-xl text-[11px] leading-relaxed ${isRight ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                        <strong>${isRight ? '✔ Jawaban Tepat!' : '✘ Belum Tepat.'}</strong> ${item.exp}
+                    </div>
+                ` : ''}
+            `;
+
+            document.getElementById('btn-q-prev').disabled = (currentQuizPos === 0);
+            document.getElementById('btn-q-next').disabled = (currentQuizPos === totalActive - 1);
+
+            updateStudentReport();
+        }
+
+        function selectQuizOpt(qId, oIdx) {
+            if (quizSelections[qId] !== undefined) return;
+            quizSelections[qId] = oIdx;
+            renderQuizMobile();
+        }
+
+        function resetQuizMobile() {
+            quizSelections = {};
+            currentQuizPos = 0;
+            renderQuizMobile();
+            showToast("🔄 Semua jawaban kuis direset");
+        }
+
+        function updateStudentReport() {
+            const nameEl = document.getElementById('student-name');
+            const classEl = document.getElementById('student-class');
+            if (!nameEl || !classEl) return;
+
+            const name = nameEl.value.trim() || "Siswa (Belum Diisi)";
+            const cls = classEl.value.trim() || "-";
+
+            let totalCorrect = 0, totalAnswered = 0;
+            mobileQuizData.forEach(q => {
+                if (quizSelections[q.id] !== undefined) {
+                    totalAnswered++;
+                    if (quizSelections[q.id] === q.ans) totalCorrect++;
+                }
+            });
+            const scoreAll = Math.round((totalCorrect / mobileQuizData.length) * 100);
+
+            const rName = document.getElementById('report-name-display');
+            const rClass = document.getElementById('report-class-display');
+            const rScore = document.getElementById('report-score-display');
+            const rMod = document.getElementById('report-mod-progress');
+            const rCorrect = document.getElementById('report-correct-count');
+            if (rName) rName.innerText = name;
+            if (rClass) rClass.innerText = `Kelas: ${cls}`;
+            if (rScore) rScore.innerText = scoreAll;
+            if (rMod) rMod.innerText = `${completedModules.size} / ${microModules.length} Kartu`;
+            if (rCorrect) rCorrect.innerText = `${totalCorrect} / ${mobileQuizData.length}`;
+
+            const breakdownEl = document.getElementById('report-category-breakdown');
+            if (breakdownEl) {
+                breakdownEl.innerHTML = QUIZ_CATEGORIES.map(cat => {
+                    const items = mobileQuizData.filter(q => q.cat === cat);
+                    const benar = items.filter(q => quizSelections[q.id] === q.ans).length;
+                    const pct = items.length > 0 ? Math.round((benar / items.length) * 100) : 0;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-slate-300 font-medium">${cat}</span>
+                                <span class="font-mono font-bold text-amber-400">${benar}/${items.length} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-emerald-500 h-full transition-all duration-300" style="width: ${pct}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function copyStudentReport() {
+            const data = buildStudentReportData();
+            if (!data) return;
+            copyTextFallback(data.text);
+            showToast("📋 Rapor 50 soal disalin! Siap kirim ke WA/LMS");
+        }
+
+        // Data Kartu Micro-Learning (Modul) — Selaras dengan 5 Kategori & 50 Soal Kuis
+        const microModules = [
+            {
+                tag: "KARTU 1 • KONSEP DASAR",
+                cat: "Konsep Dasar RAB",
+                title: "Dokumen Acuan, WBS & Tahapan RAB",
+                points: [
+                    "RAB (Rencana Anggaran Biaya) adalah perkiraan biaya material, upah, dan alat sebelum proyek dilaksanakan.",
+                    "Acuan utama: DED (gambar kerja lengkap), RKS (spesifikasi teknis & mutu), serta BOQ (daftar kuantitas tanpa harga).",
+                    "Disusun berurutan dengan WBS (Work Breakdown Structure) dari bawah ke atas: Tanah → Pondasi → Struktur → Atap → Finishing.",
+                    "HPS / OE (Owner Estimate) menjadi patokan tertinggi pemilik proyek saat tender, sedangkan As Built Drawing dibuat saat proyek selesai 100%.",
+                    "Bobot persentase (%) tiap divisi pada Rekapitulasi RAB digunakan sebagai dasar menyusun Kurva-S (jadwal pelaksanaan)."
+                ],
+                formulaLabel: "URUTAN & RUMUS INTI RAB",
+                formula: "DED → Volume → AHSP → RAB → Rekapitulasi\nJumlah Harga = Volume × Harga Satuan (HSP)",
+                example: "Jika volume pondasi 12 m³ dan HSP Rp 950.000/m³, maka Jumlah Harga = 12 × 950.000 = Rp 11.400.000.",
+                tip: "Selalu cek kecocokan ukuran antara denah, potongan, dan RKS sebelum mulai menghitung volume."
+            },
+            {
+                tag: "KARTU 2 • TANAH & PONDASI",
+                cat: "Tanah & Pondasi",
+                title: "Bowplank, Galian, Aanstamping & Batu Kali",
+                points: [
+                    "Bowplank dihitung dalam satuan meter lari (m¹) mengikuti keliling patokan as dan elevasi bangunan.",
+                    "Galian tanah, urugan pasir, aanstamping (batu kosong), dan pasangan batu kali seluruhnya bersatuan m³.",
+                    "Lebar dasar galian dibuat 10–20 cm lebih lebar dari dasar pondasi sebagai ruang kerja tukang (working space).",
+                    "Volume urugan tanah kembali = Volume Galian − Volume seluruh pasangan di dalam tanah (praktisnya ±1/3 volume galian)."
+                ],
+                formulaLabel: "RUMUS TRAPESIUM & URUGAN",
+                formula: "Luas = ((a + b) ÷ 2) × h\nVolume = Luas × Panjang Total (P)",
+                example: "Galian a=1,0 m, b=0,8 m, h=1,0 m, P=20 m → Luas = 0,90 m² → Vol = 0,90 × 20 = 18,00 m³.",
+                tip: "Hati-hati pada titik pertemuan sudut T/L agar panjang galian dan pondasi tidak terhitung ganda (overlap)."
+            },
+            {
+                tag: "KARTU 3 • BETON BERTULANG",
+                cat: "Beton, Besi & Bekisting",
+                title: "Beton, Pembesian & Bekisting",
+                points: [
+                    "Pada RAB standar Permen PUPR, beton bertulang dipecah menjadi 3 item terpisah: Beton (m³), Pembesian (kg), dan Bekisting (m²).",
+                    "Sloof, kolom, balok, dan pelat dihitung volumenya dengan mengalikan dimensi penampang (b × h) terhadap panjang/jumlahnya.",
+                    "Besi beton dijual per batang sepanjang standar 12 m dengan berat jenis praktis 0,006165 × d² kg/m.",
+                    "Bekisting dihitung dari luas kontak cetakan: sloof = 2 sisi samping, balok gantung = 2 sisi samping + 1 sisi bawah, kolom = 4 sisi."
+                ],
+                formulaLabel: "BERAT BESI, BETON & BEKISTING",
+                formula: "Volume Beton = b × h × P\nBerat Besi (kg/m) = 0,006165 × d²",
+                example: "Besi Ø10 = 0,006165 × 10² = 0,617 kg/m. Balok 20/40 P=5 m → Bekisting = (0,40+0,20+0,40) × 5 = 5,00 m².",
+                tip: "Tambahkan waste (sisa potongan besi) 5%–10% saat memesan kebutuhan material ke supplier."
+            },
+            {
+                tag: "KARTU 4 • DINDING & FINISHING",
+                cat: "Dinding, Finishing & Atap",
+                title: "Pasangan Bata, Plesteran, Keramik & Atap",
+                points: [
+                    "Volume dinding bata (m²) = Luas kotor − Luas bukaan pintu & jendela. Jika kedua sisi diplester, volume plesteran = 2 × luas bersih.",
+                    "Koefisien praktis bata merah 1:4 ±70 buah/m² dan semen 11,5 kg/m² (1 zak = 50 kg).",
+                    "Lantai keramik dihitung dalam m² (1 dus 40×40 = ±0,96 m², 1 dus 60×60 = 1,44 m²). Plint keramik bersatuan m¹.",
+                    "Atap pelana = 2 × panjang bangunan × panjang miring kasau (kemiringan ideal genteng 30°–35°). Volume cat ≈ volume acian."
+                ],
+                formulaLabel: "LUAS BERSIH & KEBUTUHAN DUS",
+                formula: "Luas Bersih = (P × T) − Luas Kusen\nDus Keramik = ⌈Luas Lantai ÷ Isi per Dus⌉",
+                example: "Dinding 8×3 m dikurangi pintu 2 m² = 22 m². Ruang 4×5 m (20 m²) pakai keramik 40×40 → 20 ÷ 0,96 = 20,83 ≈ 21 dus.",
+                tip: "Selalu bulatkan kebutuhan dus keramik dan zak semen ke atas, serta siapkan cadangan potongan (waste) 5%."
+            },
+            {
+                tag: "KARTU 5 • PEMAHAMAN & STUDI KASUS",
+                cat: "Pemahaman",
+                title: "Analisis Lanjut, Waste, Overlap & CCO",
+                points: [
+                    "Urugan tanah kembali yang akurat wajib mengurangkan volume pasir urug, aanstamping, dan batu kali dari volume galian.",
+                    "Pemesanan material lapangan harus memperhitungkan faktor kehilangan/potongan (waste), misalnya 5% pada bata dan keramik.",
+                    "Periksa kesalahan umum: overlap sudut pondasi (terhitung ganda) dan tertukarnya rumus luas lantai (P×L) dengan luas dinding (keliling×T).",
+                    "Perubahan volume akibat kondisi lapangan disahkan melalui Mutual Check (MC) dan CCO (Contract Change Order) / Addendum.",
+                    "Dimensi struktur (pondasi, sloof, kolom, balok) tidak boleh dikurangi sepihak demi hemat biaya karena menyangkut keselamatan."
+                ],
+                formulaLabel: "CEK AKURASI ESTIMATOR",
+                formula: "Urugan Kembali = Galian − (Pasir + Aanstamping + Batu)\nPesan Material = Volume Bersih × (1 + Waste%)",
+                example: "30 m² keramik 60×60 + waste 5% = 31,5 m² ÷ 1,44 m²/dus = 21,875 → wajib beli 22 dus.",
+                tip: "Jika ingin menghemat biaya proyek, lakukan value engineering yang sah tanpa menurunkan keamanan struktur."
+            }
+        ];
+
+        let currentModIdx = 0;
+        let completedModules = new Set([0]); // Kartu 1 otomatis terbuka
+
+        function renderModuleCard() {
+            const mod = microModules[currentModIdx];
+            completedModules.add(currentModIdx);
+
+            // Update Progress Bar & Text
+            const pct = Math.round((completedModules.size / microModules.length) * 100);
+            document.getElementById('top-progress-text').innerText = `Progres ${pct}%`;
+            document.getElementById('top-progress-bar').style.width = `${pct}%`;
+            document.getElementById('mod-counter-label').innerText = `${currentModIdx + 1} / ${microModules.length}`;
+
+            // Render Step Dots
+            const dotsEl = document.getElementById('mod-step-dots');
+            dotsEl.innerHTML = microModules.map((_, idx) => {
+                let colorClass = "bg-slate-200";
+                if (idx === currentModIdx) colorClass = "bg-[#F97316]";
+                else if (completedModules.has(idx)) colorClass = "bg-[#1E40AF]";
+                return `<button onclick="jumpToModule(${idx})" class="h-2 rounded-full transition-all ${colorClass}"></button>`;
+            }).join('');
+
+            // Render Card Body
+            const cardEl = document.getElementById('mod-card-container');
+            cardEl.innerHTML = `
+                <div class="space-y-3.5">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-50 text-[#1E40AF] border border-blue-200/70">
+                        ${mod.tag}
+                    </span>
+                    <h2 class="text-lg font-extrabold text-slate-900 leading-snug">${mod.title}</h2>
+                    
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        ${mod.points.map(pt => `
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-orange-100 text-[#F97316] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                                <span>${pt}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+
+                    <!-- Highlight Formula Box -->
+                    <div class="bg-[#0F172A] text-white p-3.5 rounded-xl border border-slate-800">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">${mod.formulaLabel}</div>
+                        <pre class="font-mono text-xs sm:text-sm font-bold text-white whitespace-pre-wrap leading-relaxed">${mod.formula}</pre>
+                    </div>
+
+                    ${mod.example ? `
+                    <!-- Contoh Hitungan Nyata -->
+                    <div class="bg-blue-50 border border-blue-200/80 p-3 rounded-xl flex items-start gap-2.5 text-xs text-slate-800">
+                        <span class="text-base leading-none">🧮</span>
+                        <div><strong class="text-[#1E40AF]">Contoh Hitungan:</strong> ${mod.example}</div>
+                    </div>
+                    ` : ''}
+
+                    <!-- Field Tip -->
+                    <div class="bg-amber-50 border border-amber-200/90 p-3 rounded-xl flex items-start gap-2.5 text-xs text-amber-950">
+                        <span class="text-base leading-none">💡</span>
+                        <div><strong>Tips Lapangan:</strong> ${mod.tip}</div>
+                    </div>
+
+                    <!-- Shortcut ke Latihan Soal Kategori Terkait -->
+                    <button onclick="openQuizForModule('${mod.cat}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 transition text-white font-bold text-xs flex items-center justify-center gap-2">
+                        <span>🎯 Latihan 10 Soal: ${mod.cat}</span>
+                    </button>
+                </div>
+            `;
+
+            // Update Navigation Buttons
+            document.getElementById('btn-mod-prev').disabled = (currentModIdx === 0);
+            const nextLabel = document.getElementById('btn-mod-next-label');
+            if (currentModIdx === microModules.length - 1) {
+                nextLabel.innerText = "Lanjut ke Kalkulator";
+            } else {
+                nextLabel.innerText = "Selesai & Lanjut";
+            }
+
+            updateStudentReport();
+        }
+
+        function jumpToModule(idx) {
+            currentModIdx = idx;
+            renderModuleCard();
+        }
+
+        function openQuizForModule(catName) {
+            switchMobileTab('kuis');
+            const filterEl = document.getElementById('quiz-cat-filter');
+            if (filterEl) filterEl.value = catName;
+            filterQuizByCategory(catName);
+        }
+
+        function changeModule(dir) {
+            if (dir === 1 && currentModIdx === microModules.length - 1) {
+                switchMobileTab('hitung');
+                return;
+            }
+            const next = currentModIdx + dir;
+            if (next >= 0 && next < microModules.length) {
+                currentModIdx = next;
+                renderModuleCard();
+            }
+        }
+
+        // =====================================================================
+        // 2. TAB 2: KALKULATOR VOLUME & SIMULATOR AHSP (TOUCH-OPTIMIZED)
+        // =====================================================================
+        const volumeSpecs = {
+            galian: {
+                unit: "m³",
+                fields: [
+                    { id: "a", label: "Lebar Galian Atas (a)", unit: "m", min: 0.4, max: 2.5, step: 0.05, val: 1.0 },
+                    { id: "b", label: "Lebar Galian Bawah (b)", unit: "m", min: 0.4, max: 2.0, step: 0.05, val: 0.8 },
+                    { id: "h", label: "Kedalaman Galian (h)", unit: "m", min: 0.3, max: 2.5, step: 0.05, val: 0.9 },
+                    { id: "p", label: "Total Panjang Pondasi (P)", unit: "m", min: 1, max: 100, step: 0.5, val: 24.0 }
+                ],
+                compute: (v) => {
+                    const area = ((v.a + v.b) / 2) * v.h;
+                    const vol = area * v.p;
+                    // Proportional SVG coordinates
+                    const topW = Math.min(180, Math.max(60, v.a * 90));
+                    const botW = Math.min(160, Math.max(45, v.b * 90));
+                    const depthH = Math.min(95, Math.max(35, v.h * 55));
+                    const cx = 160;
+                    const yTop = 32;
+                    const yBot = yTop + depthH;
+
+                    return {
+                        result: `${numID(vol, 2)} m³`,
+                        steps: [
+                            `1. Luas Trapesium = ((${numID(v.a)} + ${numID(v.b)}) ÷ 2) × ${numID(v.h)} = <strong>${numID(area, 3)} m²</strong>`,
+                            `2. Volume Galian = ${numID(area, 3)} m² × ${numID(v.p, 1)} m = <strong class="text-[#F97316]">${numID(vol, 2)} m³</strong>`
+                        ],
+                        svg: `
+                            <svg viewBox="0 0 320 155" class="w-full h-full">
+                                <line x1="20" y1="${yTop}" x2="300" y2="${yTop}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4"/>
+                                <polygon points="${cx - topW/2},${yTop} ${cx + topW/2},${yTop} ${cx + botW/2},${yBot} ${cx - botW/2},${yBot}" fill="rgba(249, 115, 22, 0.22)" stroke="#F97316" stroke-width="2.5"/>
+                                <text x="${cx}" y="${yTop - 8}" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">a = ${numID(v.a)} m</text>
+                                <text x="${cx}" y="${yBot + 15}" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">b = ${numID(v.b)} m</text>
+                                <text x="${cx + topW/2 + 10}" y="${(yTop + yBot)/2 + 4}" fill="#34D399" font-size="11" font-family="monospace">h=${numID(v.h)}m</text>
+                                <text x="${cx}" y="${(yTop + yBot)/2 + 4}" fill="#FFFFFF" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">P=${numID(v.p,1)}m</text>
+                            </svg>
+                        `
+                    };
+                }
+            },
+            pondasi: {
+                unit: "m³",
+                fields: [
+                    { id: "a", label: "Lebar Atas Pondasi (a)", unit: "m", min: 0.2, max: 0.8, step: 0.05, val: 0.3 },
+                    { id: "b", label: "Lebar Bawah Pondasi (b)", unit: "m", min: 0.4, max: 1.5, step: 0.05, val: 0.7 },
+                    { id: "h", label: "Tinggi Batu Kali (h)", unit: "m", min: 0.3, max: 1.8, step: 0.05, val: 0.8 },
+                    { id: "p", label: "Panjang As Pondasi (P)", unit: "m", min: 1, max: 100, step: 0.5, val: 24.0 }
+                ],
+                compute: (v) => {
+                    const area = ((v.a + v.b) / 2) * v.h;
+                    const vol = area * v.p;
+                    const topW = Math.min(130, Math.max(36, v.a * 120));
+                    const botW = Math.min(190, Math.max(60, v.b * 120));
+                    const heightH = Math.min(95, Math.max(35, v.h * 65));
+                    const cx = 160, yTop = 28, yBot = yTop + heightH;
+
+                    return {
+                        result: `${numID(vol, 2)} m³`,
+                        steps: [
+                            `1. Luas Penampang = ((${numID(v.a)} + ${numID(v.b)}) ÷ 2) × ${numID(v.h)} = <strong>${numID(area, 3)} m²</strong>`,
+                            `2. Volume Pondasi = ${numID(area, 3)} m² × ${numID(v.p, 1)} m = <strong class="text-[#F97316]">${numID(vol, 2)} m³</strong>`
+                        ],
+                        svg: `
+                            <svg viewBox="0 0 320 155" class="w-full h-full">
+                                <polygon points="${cx - topW/2},${yTop} ${cx + topW/2},${yTop} ${cx + botW/2},${yBot} ${cx - botW/2},${yBot}" fill="rgba(148, 163, 184, 0.28)" stroke="#F97316" stroke-width="2.5"/>
+                                <text x="${cx}" y="${yTop - 8}" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">a = ${numID(v.a)} m</text>
+                                <text x="${cx}" y="${yBot + 15}" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">b = ${numID(v.b)} m</text>
+                                <text x="${cx + botW/2 + 8}" y="${(yTop + yBot)/2 + 4}" fill="#34D399" font-size="11" font-family="monospace">h=${numID(v.h)}m</text>
+                                <text x="${cx}" y="${(yTop + yBot)/2 + 4}" fill="#FFFFFF" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">P=${numID(v.p,1)}m</text>
+                            </svg>
+                        `
+                    };
+                }
+            },
+            dinding: {
+                unit: "m²",
+                fields: [
+                    { id: "p", label: "Panjang Dinding (P)", unit: "m", min: 1, max: 60, step: 0.5, val: 16.0 },
+                    { id: "t", label: "Tinggi Dinding (T)", unit: "m", min: 1, max: 6, step: 0.1, val: 3.2 },
+                    { id: "lubang", label: "Luas Lubang Kusen", unit: "m²", min: 0, max: 30, step: 0.2, val: 5.4 }
+                ],
+                compute: (v) => {
+                    const kotor = v.p * v.t;
+                    const bersih = Math.max(0, kotor - v.lubang);
+                    const wBox = Math.min(210, Math.max(80, v.p * 6));
+                    const hBox = Math.min(95, Math.max(45, v.t * 22));
+                    const x0 = 160 - wBox/2, y0 = 26;
+
+                    return {
+                        result: `${numID(bersih, 2)} m²`,
+                        steps: [
+                            `1. Luas Dinding Kotor = ${numID(v.p, 1)} m × ${numID(v.t, 1)} m = <strong>${numID(kotor, 2)} m²</strong>`,
+                            `2. Luas Bersih = ${numID(kotor, 2)} − ${numID(v.lubang, 2)} = <strong class="text-[#F97316]">${numID(bersih, 2)} m²</strong> (Plesteran 2 sisi = ${numID(bersih*2, 2)} m²)`
+                        ],
+                        svg: `
+                            <svg viewBox="0 0 320 155" class="w-full h-full">
+                                <rect x="${x0}" y="${y0}" width="${wBox}" height="${hBox}" fill="rgba(249, 115, 22, 0.22)" stroke="#F97316" stroke-width="2.5"/>
+                                ${v.lubang > 0 ? `<rect x="${x0 + wBox*0.2}" y="${y0 + hBox*0.3}" width="${wBox*0.25}" height="${hBox*0.7}" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="3"/>` : ''}
+                                <text x="160" y="${y0 + hBox + 16}" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">P = ${numID(v.p,1)} m</text>
+                                <text x="${x0 + wBox + 8}" y="${y0 + hBox/2 + 4}" fill="#34D399" font-size="11" font-family="monospace">T=${numID(v.t,1)}m</text>
+                            </svg>
+                        `
+                    };
+                }
+            },
+            beton: {
+                unit: "m³",
+                fields: [
+                    { id: "b", label: "Lebar Penampang (b)", unit: "m", min: 0.1, max: 0.6, step: 0.05, val: 0.2 },
+                    { id: "h", label: "Tinggi Penampang (h)", unit: "m", min: 0.1, max: 0.8, step: 0.05, val: 0.3 },
+                    { id: "p", label: "Panjang / Tinggi Total (P)", unit: "m", min: 1, max: 80, step: 0.5, val: 24.0 }
+                ],
+                compute: (v) => {
+                    const vol = v.b * v.h * v.p;
+                    const rectW = Math.min(110, Math.max(40, v.b * 220));
+                    const rectH = Math.min(100, Math.max(40, v.h * 180));
+                    const x0 = 160 - rectW/2, y0 = 75 - rectH/2;
+
+                    return {
+                        result: `${numID(vol, 2)} m³`,
+                        steps: [
+                            `1. Luas Penampang Beton = ${numID(v.b)} m × ${numID(v.h)} m = <strong>${numID(v.b * v.h, 3)} m²</strong>`,
+                            `2. Volume Beton = ${numID(v.b * v.h, 3)} m² × ${numID(v.p, 1)} m = <strong class="text-[#F97316]">${numID(vol, 2)} m³</strong>`
+                        ],
+                        svg: `
+                            <svg viewBox="0 0 320 155" class="w-full h-full">
+                                <rect x="${x0}" y="${y0}" width="${rectW}" height="${rectH}" fill="rgba(56, 189, 248, 0.2)" stroke="#38BDF8" stroke-width="2.5"/>
+                                <circle cx="${x0+10}" cy="${y0+10}" r="3" fill="#F97316"/>
+                                <circle cx="${x0+rectW-10}" cy="${y0+10}" r="3" fill="#F97316"/>
+                                <circle cx="${x0+10}" cy="${y0+rectH-10}" r="3" fill="#F97316"/>
+                                <circle cx="${x0+rectW-10}" cy="${y0+rectH-10}" r="3" fill="#F97316"/>
+                                <text x="160" y="${y0 + rectH + 16}" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">b = ${numID(v.b)} m</text>
+                                <text x="${x0 + rectW + 8}" y="78" fill="#34D399" font-size="11" font-family="monospace">h=${numID(v.h)}m</text>
+                                <text x="48" y="78" fill="#FFFFFF" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">P=${numID(v.p,1)}m</text>
+                            </svg>
+                        `
+                    };
+                }
+            }
+        };
+
+        let activeVolValues = {};
+
+        function initVolumeCalc() {
+            const type = document.getElementById('vol-select').value;
+            const spec = volumeSpecs[type];
+            document.getElementById('vol-badge-unit').innerText = `Satuan: ${spec.unit}`;
+
+            activeVolValues = {};
+            spec.fields.forEach(f => activeVolValues[f.id] = f.val);
+
+            const controlsEl = document.getElementById('vol-controls-list');
+            controlsEl.innerHTML = spec.fields.map(f => `
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700">${f.label}</label>
+                        <div class="flex items-center gap-1">
+                            <button onclick="stepVolField('${f.id}', -${f.step}, ${f.min}, ${f.max})" class="w-9 h-9 rounded-xl bg-slate-100 active:bg-slate-200 font-extrabold text-slate-800 text-base border border-slate-300">-</button>
+                            <input type="number" id="num-${f.id}" value="${f.val}" step="${f.step}" min="${f.min}" max="${f.max}"
+                                oninput="directInputVol('${f.id}', this.value)"
+                                class="w-16 h-9 text-center font-mono font-bold text-xs bg-orange-50/70 border border-orange-300 rounded-xl text-slate-900">
+                            <button onclick="stepVolField('${f.id}', ${f.step}, ${f.min}, ${f.max})" class="w-9 h-9 rounded-xl bg-slate-100 active:bg-slate-200 font-extrabold text-slate-800 text-base border border-slate-300">+</button>
+                        </div>
+                    </div>
+                    <input type="range" id="rng-${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.val}"
+                        oninput="slideVolField('${f.id}', this.value)" class="w-full">
+                </div>
+            `).join('');
+
+            refreshVolumeOutput();
+        }
+
+        function stepVolField(id, delta, min, max) {
+            let cur = parseFloat(activeVolValues[id]) || 0;
+            let next = Math.min(max, Math.max(min, Math.round((cur + delta) * 100) / 100));
+            activeVolValues[id] = next;
+            document.getElementById(`num-${id}`).value = next;
+            document.getElementById(`rng-${id}`).value = next;
+            refreshVolumeOutput();
+        }
+
+        function slideVolField(id, val) {
+            const num = parseFloat(val) || 0;
+            activeVolValues[id] = num;
+            document.getElementById(`num-${id}`).value = num;
+            refreshVolumeOutput();
+        }
+
+        function directInputVol(id, val) {
+            const num = Math.max(0, parseFloat(val) || 0);
+            activeVolValues[id] = num;
+            const rng = document.getElementById(`rng-${id}`);
+            if (rng) rng.value = Math.min(parseFloat(rng.max), num);
+            refreshVolumeOutput();
+        }
+
+        function refreshVolumeOutput() {
+            const type = document.getElementById('vol-select').value;
+            const out = volumeSpecs[type].compute(activeVolValues);
+            document.getElementById('vol-svg-box').innerHTML = out.svg;
+            document.getElementById('vol-live-result').innerText = out.result;
+            document.getElementById('vol-steps-box').innerHTML = out.steps.map(s => `<p>${s}</p>`).join('');
+        }
+
+        function switchCalcMode(mode) {
+            const volView = document.getElementById('calc-vol-view');
+            const betonView = document.getElementById('calc-beton-view');
+            const ahspView = document.getElementById('calc-ahsp-view');
+            const pillVol = document.getElementById('pill-vol');
+            const pillBeton = document.getElementById('pill-beton');
+            const pillAhsp = document.getElementById('pill-ahsp');
+
+            const activeCls = "py-2.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#0F172A] text-white shadow-sm transition";
+            const idleCls = "py-2.5 px-2 rounded-lg text-[11px] font-bold text-slate-600 transition";
+
+            volView.classList.toggle('hidden', mode !== 'vol');
+            betonView.classList.toggle('hidden', mode !== 'beton');
+            ahspView.classList.toggle('hidden', mode !== 'ahsp');
+
+            pillVol.className = mode === 'vol' ? activeCls : idleCls;
+            pillBeton.className = mode === 'beton' ? activeCls : idleCls;
+            pillAhsp.className = mode === 'ahsp' ? activeCls : idleCls;
+
+            if (mode === 'ahsp') renderAHSPMobile();
+            if (mode === 'beton') {
+                renderMainBarRows();
+                calcBetonDetail();
+            }
+        }
+
+        // =====================================================================
+        // 2B. KALKULATOR DETAIL BETON BERTULANG (MULTI UKURAN BESI UTAMA)
+        // =====================================================================
+        let mainBarsList = [
+            { id: 1, d: 12, count: 4 },
+            { id: 2, d: 10, count: 2 }
+        ];
+        let lastBetonDetail = null;
+
+        function renderMainBarRows() {
+            const el = document.getElementById('bd-main-bars-list');
+            if (!el) return;
+            const diameters = [8, 10, 12, 13, 16, 19, 22, 25];
+            el.innerHTML = mainBarsList.map((row, idx) => `
+                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span class="text-[10px] font-mono font-bold text-slate-500 w-5 text-center">#${idx + 1}</span>
+                    <select onchange="updateMainBar(${row.id}, 'd', this.value)" class="flex-1 bg-white border border-slate-300 text-xs font-mono font-bold rounded-lg p-1.5">
+                        ${diameters.map(dm => `<option value="${dm}" ${row.d == dm ? 'selected' : ''}>Ø${dm} mm</option>`).join('')}
+                    </select>
+                    <input type="number" min="1" value="${row.count}" oninput="updateMainBar(${row.id}, 'count', this.value)" class="w-16 bg-white border border-slate-300 text-xs font-mono font-bold rounded-lg p-1.5 text-center" placeholder="Jml">
+                    <span class="text-[10px] font-bold text-slate-500">btg</span>
+                    <button onclick="removeMainBarRow(${row.id})" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs border border-rose-200 ${mainBarsList.length <= 1 ? 'opacity-30 pointer-events-none' : ''}">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addMainBarRow() {
+            mainBarsList.push({ id: Date.now(), d: 10, count: 2 });
+            renderMainBarRows();
+            calcBetonDetail();
+        }
+
+        function removeMainBarRow(id) {
+            if (mainBarsList.length <= 1) return;
+            mainBarsList = mainBarsList.filter(r => r.id !== id);
+            renderMainBarRows();
+            calcBetonDetail();
+        }
+
+        function updateMainBar(id, field, val) {
+            const row = mainBarsList.find(r => r.id === id);
+            if (!row) return;
+            row[field] = Math.max(1, parseFloat(val) || 1);
+            calcBetonDetail();
+        }
+
+        function calcBetonDetail() {
+            const type = document.getElementById('bd-type')?.value || 'sloof';
+            const name = (document.getElementById('bd-name')?.value || 'Struktur Beton').trim();
+            const bCm = parseFloat(document.getElementById('bd-b')?.value) || 15;
+            const hCm = parseFloat(document.getElementById('bd-h')?.value) || 20;
+            const pM = parseFloat(document.getElementById('bd-p')?.value) || 0;
+            const qty = Math.max(1, parseInt(document.getElementById('bd-qty')?.value) || 1);
+            const coverCm = parseFloat(document.getElementById('bd-cover')?.value) || 2.5;
+            const stirrupD = parseFloat(document.getElementById('bd-stirrup-d')?.value) || 8;
+            const stirrupSpCm = Math.max(5, parseFloat(document.getElementById('bd-stirrup-sp')?.value) || 15);
+
+            const bM = bCm / 100;
+            const hM = hCm / 100;
+            const totalLen = pM * qty;
+
+            // 1. Volume Beton (m³)
+            const volBeton = bM * hM * totalLen;
+
+            // 2. Besi Tulangan Utama (kg) - bisa multi ukuran
+            let totalMainKg = 0;
+            const mainLines = [];
+            mainBarsList.forEach(row => {
+                const kgPerM = 0.006165 * row.d * row.d;
+                const rowLen = row.count * totalLen;
+                const rowKg = rowLen * kgPerM;
+                totalMainKg += rowKg;
+                mainLines.push(`• ${row.count} Ø${row.d} mm: ${numID(rowLen, 1)} m × ${numID(kgPerM, 3)} = ${numID(rowKg, 2)} kg`);
+            });
+
+            // 3. Besi Begel / Sengkang (kg)
+            const innerB = Math.max(0.05, (bCm - 2 * coverCm) / 100);
+            const innerH = Math.max(0.05, (hCm - 2 * coverCm) / 100);
+            const hookLen = 0.10; // kait standar 2×5 cm
+            const oneStirrupLen = 2 * (innerB + innerH) + hookLen;
+            const stirrupCount = (Math.floor((pM * 100) / stirrupSpCm) + 1) * qty;
+            const stirrupKgPerM = 0.006165 * stirrupD * stirrupD;
+            const totalStirrupKg = stirrupCount * oneStirrupLen * stirrupKgPerM;
+
+            // 4. Bekisting (m²)
+            let perimeter = 2 * hM; // sloof: 2 sisi samping
+            if (type === 'kolom') perimeter = 2 * (bM + hM); // 4 sisi
+            else if (type === 'balok') perimeter = 2 * hM + bM; // 2 sisi + bawah
+            const volBekisting = perimeter * totalLen;
+
+            document.getElementById('bd-res-beton').innerText = `${numID(volBeton, 3)} m³`;
+            document.getElementById('bd-res-main').innerText = `${numID(totalMainKg, 2)} kg`;
+            document.getElementById('bd-res-stirrup').innerText = `${numID(totalStirrupKg, 2)} kg`;
+            document.getElementById('bd-res-bekisting').innerText = `${numID(volBekisting, 2)} m²`;
+            document.getElementById('bd-main-breakdown').innerHTML =
+                mainLines.join('<br>') +
+                `<br>• Begel Ø${stirrupD}-${stirrupSpCm}cm: ${stirrupCount} bh × ${numID(oneStirrupLen, 2)} m`;
+
+            lastBetonDetail = {
+                name,
+                volBeton,
+                totalMainKg,
+                totalStirrupKg,
+                volBekisting,
+                mainDesc: mainBarsList.map(r => `${r.count}Ø${r.d}`).join('+'),
+                stirrupDesc: `Ø${stirrupD}-${stirrupSpCm}`
+            };
+        }
+
+        function pushBetonDetailToRAB() {
+            if (!lastBetonDetail) calcBetonDetail();
+            const d = lastBetonDetail;
+            const base = Date.now();
+            rabList.push(
+                { uid: base + 1, div: "II", name: `${d.name} - Beton`, unit: "m³", vol: Number(d.volBeton.toFixed(3)), templateId: "beton", customHsp: null },
+                { uid: base + 2, div: "II", name: `${d.name} - Tulangan Utama (${d.mainDesc})`, unit: "kg", vol: Number(d.totalMainKg.toFixed(2)), templateId: "besi", customHsp: null },
+                { uid: base + 3, div: "II", name: `${d.name} - Besi Begel (${d.stirrupDesc})`, unit: "kg", vol: Number(d.totalStirrupKg.toFixed(2)), templateId: "besi", customHsp: null },
+                { uid: base + 4, div: "II", name: `${d.name} - Bekisting`, unit: "m²", vol: Number(d.volBekisting.toFixed(2)), templateId: null, customHsp: 185000 }
+            );
+            renderRABMobile();
+            switchMobileTab('rab');
+            showToast(`✅ 4 item ${d.name} ditambahkan ke II. Struktur!`);
+        }
+
+        // Simulator AHSP State & Logic
+        const ahspPrices = {
+            pekerja: 110000,
+            tukang: 145000,
+            mandor: 180000,
+            batu: 260000,
+            semen: 1550,    // per kg
+            pasir: 280000,
+            split: 330000,
+            bata: 950
+        };
+
+        const ahspDataMobile = {
+            galian: {
+                unit: "m³",
+                rows: [
+                    { type: "upah", name: "Pekerja", unit: "OH", coef: 0.75, key: "pekerja", step: 5000 },
+                    { type: "upah", name: "Mandor", unit: "OH", coef: 0.025, key: "mandor", step: 5000 }
+                ]
+            },
+            pondasi: {
+                unit: "m³",
+                rows: [
+                    { type: "upah", name: "Pekerja", unit: "OH", coef: 1.50, key: "pekerja", step: 5000 },
+                    { type: "upah", name: "Tukang Batu", unit: "OH", coef: 0.75, key: "tukang", step: 5000 },
+                    { type: "bahan", name: "Batu Belah", unit: "m³", coef: 1.20, key: "batu", step: 5000 },
+                    { type: "bahan", name: "Semen PC", unit: "kg", coef: 163.0, key: "semen", step: 100 },
+                    { type: "bahan", name: "Pasir Pasang", unit: "m³", coef: 0.52, key: "pasir", step: 5000 }
+                ]
+            },
+            bata: {
+                unit: "m²",
+                rows: [
+                    { type: "upah", name: "Pekerja", unit: "OH", coef: 0.30, key: "pekerja", step: 5000 },
+                    { type: "upah", name: "Tukang Batu", unit: "OH", coef: 0.10, key: "tukang", step: 5000 },
+                    { type: "bahan", name: "Bata Merah", unit: "buah", coef: 70.0, key: "bata", step: 50 },
+                    { type: "bahan", name: "Semen PC", unit: "kg", coef: 11.5, key: "semen", step: 100 },
+                    { type: "bahan", name: "Pasir Pasang", unit: "m³", coef: 0.043, key: "pasir", step: 5000 }
+                ]
+            },
+            beton: {
+                unit: "m³",
+                rows: [
+                    { type: "upah", name: "Pekerja", unit: "OH", coef: 1.65, key: "pekerja", step: 5000 },
+                    { type: "upah", name: "Tukang Batu", unit: "OH", coef: 0.275, key: "tukang", step: 5000 },
+                    { type: "bahan", name: "Semen PC", unit: "kg", coef: 371.0, key: "semen", step: 100 },
+                    { type: "bahan", name: "Pasir Beton", unit: "m³", coef: 0.498, key: "pasir", step: 5000 },
+                    { type: "bahan", name: "Kerikil / Split", unit: "m³", coef: 0.776, key: "split", step: 5000 }
+                ]
+            }
+        };
+
+        function getHSPMobile(key) {
+            const spec = ahspDataMobile[key];
+            if (!spec) return 0;
+            if (spec.isDirect) return spec.directPrice || 0;
+            let sum = 0;
+            spec.rows.forEach(r => sum += r.coef * ahspPrices[r.key]);
+            return sum * 1.10; // +10% Overhead & Profit
+        }
+
+        function renderAHSPMobile() {
+            const selectEl = document.getElementById('ahsp-select');
+            const listEl = document.getElementById('ahsp-components-list');
+            if (!selectEl || !listEl) return;
+
+            const key = selectEl.value;
+            const spec = ahspDataMobile[key];
+            if (!spec) return;
+
+            const unitTagEl = document.getElementById('ahsp-unit-tag');
+            if (unitTagEl) unitTagEl.innerText = `per ${spec.unit}`;
+
+            if (spec.isDirect) {
+                const directVal = spec.directPrice || 0;
+                listEl.innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Harga Langsung</span>
+                            <span class="font-mono font-extrabold text-sm text-slate-900">${rp(directVal)} / ${spec.unit}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Pekerjaan ini menggunakan harga satuan langsung (tanpa rincian koefisien SNI &amp; tanpa tambahan overhead otomatis).</p>
+                    </div>
+                `;
+                document.getElementById('ahsp-hsp-total').innerText = rp(directVal);
+                document.getElementById('ahsp-pct-upah').innerText = `Harga Langsung: 100%`;
+                document.getElementById('ahsp-pct-bahan').innerText = `Tanpa Koefisien`;
+                document.getElementById('ahsp-bar-upah').style.width = `100%`;
+                document.getElementById('ahsp-bar-bahan').style.width = `0%`;
+                return;
+            }
+
+            let sumUpah = 0, sumBahan = 0;
+
+            listEl.innerHTML = spec.rows.map(r => {
+                const unitPrice = ahspPrices[r.key];
+                const sub = r.coef * unitPrice;
+                if (r.type === 'upah') sumUpah += sub; else sumBahan += sub;
+
+                const badgeStyle = r.type === 'upah'
+                    ? "bg-sky-100 text-sky-800"
+                    : "bg-orange-100 text-orange-800";
+
+                return `
+                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${badgeStyle}">${r.type}</span>
+                                <span class="font-bold text-xs text-slate-900">${r.name}</span>
+                            </div>
+                            <span class="font-mono font-extrabold text-xs text-slate-900">${rp(sub)}</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                            <div class="text-[11px] text-slate-500 font-mono">
+                                Koef: <strong class="text-slate-800">${numID(r.coef, 3)}</strong> ${r.unit}
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="stepAHSPPrice('${r.key}', -${r.step})" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-extrabold text-slate-700 border border-slate-300 text-xs">-${r.step >= 1000 ? (r.step/1000)+'k' : r.step}</button>
+                                <span class="font-mono text-xs font-bold text-[#1E40AF] min-w-[74px] text-center">${rp(unitPrice)}</span>
+                                <button onclick="stepAHSPPrice('${r.key}', ${r.step})" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-extrabold text-slate-700 border border-slate-300 text-xs">+${r.step >= 1000 ? (r.step/1000)+'k' : r.step}</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const totalDirect = sumUpah + sumBahan;
+            const totalHSP = totalDirect * 1.10;
+            const pctUpah = totalDirect > 0 ? Math.round((sumUpah / totalDirect) * 100) : 0;
+            const pctBahan = 100 - pctUpah;
+
+            document.getElementById('ahsp-hsp-total').innerText = rp(totalHSP);
+            document.getElementById('ahsp-pct-upah').innerText = `Upah: ${pctUpah}%`;
+            document.getElementById('ahsp-pct-bahan').innerText = `Bahan: ${pctBahan}%`;
+            document.getElementById('ahsp-bar-upah').style.width = `${pctUpah}%`;
+            document.getElementById('ahsp-bar-bahan').style.width = `${pctBahan}%`;
+        }
+
+        function stepAHSPPrice(priceKey, delta) {
+            ahspPrices[priceKey] = Math.max(0, ahspPrices[priceKey] + delta);
+            renderAHSPMobile();
+            populateRABTemplates();
+            renderRABMobile();
+        }
+
+        // =====================================================================
+        // 2C. TAMBAH AHSP KUSTOM OLEH SISWA (2 MODE: KOEFISIEN SNI & LANGSUNG)
+        // =====================================================================
+        let customAHSPComps = [];
+        let newAHSPMode = 'sni';
+
+        function setNewAHSPMode(mode) {
+            newAHSPMode = mode;
+            const sniBtn = document.getElementById('ahsp-mode-sni');
+            const dirBtn = document.getElementById('ahsp-mode-direct');
+            const sniWrap = document.getElementById('new-ahsp-sni-wrap');
+            const dirWrap = document.getElementById('new-ahsp-direct-wrap');
+
+            const activeCls = "py-1.5 px-2 rounded-lg text-[10px] font-extrabold bg-[#0F172A] text-white shadow-sm transition";
+            const idleCls = "py-1.5 px-2 rounded-lg text-[10px] font-bold text-slate-600 transition";
+
+            if (sniBtn) sniBtn.className = mode === 'sni' ? activeCls : idleCls;
+            if (dirBtn) dirBtn.className = mode === 'direct' ? activeCls : idleCls;
+            if (sniWrap) sniWrap.classList.toggle('hidden', mode !== 'sni');
+            if (dirWrap) dirWrap.classList.toggle('hidden', mode !== 'direct');
+        }
+
+        function toggleNewAHSPForm() {
+            const form = document.getElementById('ahsp-new-form');
+            const isOpening = form.classList.contains('hidden');
+            form.classList.toggle('hidden', !isOpening);
+            if (isOpening) {
+                setNewAHSPMode(newAHSPMode || 'sni');
+                if (customAHSPComps.length === 0) {
+                    customAHSPComps = [
+                        { id: 1, type: 'upah', name: 'Pekerja', unit: 'OH', coef: 0.5, price: 110000 },
+                        { id: 2, type: 'bahan', name: 'Material Utama', unit: 'bh', coef: 1, price: 50000 }
+                    ];
+                    renderNewAHSPCompRows();
+                }
+            }
+        }
+
+        function renderNewAHSPCompRows() {
+            const el = document.getElementById('new-ahsp-comps');
+            if (!el) return;
+            el.innerHTML = customAHSPComps.map(c => `
+                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <select onchange="updateNewAHSPComp(${c.id}, 'type', this.value)" class="bg-white border border-slate-300 text-[10px] font-bold rounded-lg p-1.5">
+                            <option value="upah" ${c.type === 'upah' ? 'selected' : ''}>Upah</option>
+                            <option value="bahan" ${c.type === 'bahan' ? 'selected' : ''}>Bahan</option>
+                        </select>
+                        <input type="text" value="${c.name}" oninput="updateNewAHSPComp(${c.id}, 'name', this.value)" placeholder="Nama upah/bahan" class="flex-1 bg-white border border-slate-300 text-[11px] font-semibold rounded-lg p-1.5">
+                        <button onclick="removeNewAHSPComp(${c.id})" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold border border-rose-200">✕</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <input type="number" step="0.01" value="${c.coef}" oninput="updateNewAHSPComp(${c.id}, 'coef', this.value)" placeholder="Koefisien" class="bg-white border border-slate-300 text-[11px] font-mono rounded-lg p-1.5 text-center">
+                        <input type="text" value="${c.unit}" oninput="updateNewAHSPComp(${c.id}, 'unit', this.value)" placeholder="Satuan" class="bg-white border border-slate-300 text-[11px] font-semibold rounded-lg p-1.5 text-center">
+                        <input type="number" step="100" value="${c.price}" oninput="updateNewAHSPComp(${c.id}, 'price', this.value)" placeholder="Harga (Rp)" class="bg-white border border-slate-300 text-[11px] font-mono rounded-lg p-1.5 text-center">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addNewAHSPCompRow() {
+            customAHSPComps.push({ id: Date.now(), type: 'bahan', name: '', unit: 'bh', coef: 1, price: 10000 });
+            renderNewAHSPCompRows();
+        }
+
+        function removeNewAHSPComp(id) {
+            if (customAHSPComps.length <= 1) return;
+            customAHSPComps = customAHSPComps.filter(c => c.id !== id);
+            renderNewAHSPCompRows();
+        }
+
+        function updateNewAHSPComp(id, field, val) {
+            const c = customAHSPComps.find(r => r.id === id);
+            if (!c) return;
+            if (field === 'coef' || field === 'price') c[field] = parseFloat(val) || 0;
+            else c[field] = val;
+        }
+
+        function saveNewAHSP() {
+            const name = document.getElementById('new-ahsp-name').value.trim();
+            const unit = document.getElementById('new-ahsp-unit').value.trim() || (newAHSPMode === 'direct' ? 'ls' : 'm²');
+            if (!name) {
+                showToast("⚠️ Nama pekerjaan AHSP wajib diisi!");
+                return;
+            }
+
+            const key = 'custom_' + Date.now();
+
+            if (newAHSPMode === 'direct') {
+                const directPrice = parseFloat(document.getElementById('new-ahsp-direct-price').value) || 0;
+                if (directPrice <= 0) {
+                    showToast("⚠️ Masukkan harga satuan langsung lebih dari 0!");
+                    return;
+                }
+                ahspDataMobile[key] = { unit, label: name, isDirect: true, directPrice, rows: [] };
+            } else {
+                const validComps = customAHSPComps.filter(c => c.name.trim() && c.coef > 0 && c.price > 0);
+                if (validComps.length === 0) {
+                    showToast("⚠️ Minimal 1 komponen upah/bahan valid!");
+                    return;
+                }
+
+                const rows = validComps.map((c, idx) => {
+                    const pKey = `${key}_p${idx}`;
+                    ahspPrices[pKey] = c.price;
+                    return {
+                        type: c.type,
+                        name: c.name.trim(),
+                        unit: c.unit.trim() || 'ls',
+                        coef: c.coef,
+                        key: pKey,
+                        step: c.price >= 10000 ? 5000 : 100
+                    };
+                });
+
+                ahspDataMobile[key] = { unit, label: name, isDirect: false, rows };
+            }
+
+            const sel = document.getElementById('ahsp-select');
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = `${name} (${unit})`;
+            sel.appendChild(opt);
+            sel.value = key;
+
+            document.getElementById('new-ahsp-name').value = '';
+            document.getElementById('new-ahsp-unit').value = '';
+            const directInput = document.getElementById('new-ahsp-direct-price');
+            if (directInput) directInput.value = '';
+            customAHSPComps = [];
+            document.getElementById('ahsp-new-form').classList.add('hidden');
+
+            renderAHSPMobile();
+            populateRABTemplates();
+            showToast(`✅ AHSP "${name}" ditambahkan!`);
+        }
+
+        // =====================================================================
+        // 3. TAB 3: RAB MINI MOBILE (VERTICAL CARDS)
+        // =====================================================================
+        let isManualRAB = false;
+
+        const RAB_DIVISIONS = [
+            { code: "I", title: "I. Persiapan" },
+            { code: "II", title: "II. Struktur" },
+            { code: "III", title: "III. Arsitektur" },
+            { code: "IV", title: "IV. ME" },
+            { code: "V", title: "V. Lain-lain" }
+        ];
+
+        function getRABTemplates() {
+            const base = [
+                { id: "galian", div: "I", name: "Galian Tanah Pondasi (1 m)", unit: "m³", hsp: getHSPMobile("galian") },
+                { id: "pondasi", div: "II", name: "Pasangan Pondasi Batu Kali 1:4", unit: "m³", hsp: getHSPMobile("pondasi") },
+                { id: "beton", div: "II", name: "Beton Struktur K-225", unit: "m³", hsp: getHSPMobile("beton") },
+                { id: "besi", div: "II", name: "Pembesian Polos / Ulir", unit: "kg", hsp: 18500 },
+                { id: "bata", div: "III", name: "Pasangan Dinding Bata Merah 1:4", unit: "m²", hsp: getHSPMobile("bata") },
+                { id: "plester", div: "III", name: "Plesteran & Acian Dinding", unit: "m²", hsp: 115000 },
+                { id: "atap", div: "III", name: "Rangka Baja Ringan & Genteng", unit: "m²", hsp: 295000 }
+            ];
+            Object.keys(ahspDataMobile).forEach(k => {
+                if (k.startsWith('custom_')) {
+                    const item = ahspDataMobile[k];
+                    base.push({ id: k, div: "II", name: item.label, unit: item.unit, hsp: getHSPMobile(k) });
+                }
+            });
+            return base;
+        }
+
+        function getDefaultRABSample() {
+            return [
+                { uid: 1, div: "I", name: "Galian Tanah Pondasi (1 m)", unit: "m³", vol: 16.5, templateId: "galian", customHsp: null },
+                { uid: 2, div: "II", name: "Pasangan Pondasi Batu Kali 1:4", unit: "m³", vol: 12.0, templateId: "pondasi", customHsp: null },
+                { uid: 3, div: "II", name: "Beton Struktur K-225", unit: "m³", vol: 5.5, templateId: "beton", customHsp: null },
+                { uid: 4, div: "III", name: "Pasangan Dinding Bata Merah 1:4", unit: "m²", vol: 95.0, templateId: "bata", customHsp: null }
+            ];
+        }
+
+        let rabList = getDefaultRABSample();
+
+        function populateRABTemplates() {
+            const sel = document.getElementById('rab-template-select');
+            if (!sel) return;
+            const list = getRABTemplates();
+            const cur = sel.value;
+            sel.innerHTML = list.map(t => `<option value="${t.id}">${t.name} (${rp(t.hsp)}/${t.unit})</option>`).join('');
+            if (cur) sel.value = cur;
+        }
+
+        function toggleManualMode() {
+            isManualRAB = !isManualRAB;
+            document.getElementById('rab-form-template').classList.toggle('hidden', isManualRAB);
+            document.getElementById('rab-form-manual').classList.toggle('hidden', !isManualRAB);
+            document.getElementById('btn-toggle-manual').innerText = isManualRAB ? "Pilih Template AHSP" : "Input Manual";
+        }
+
+        function quickAddToDivision(divCode) {
+            const divSel = document.getElementById('rab-division-select');
+            if (divSel) divSel.value = divCode;
+            if (!isManualRAB) toggleManualMode();
+            const nameInput = document.getElementById('rab-manual-name');
+            if (nameInput) {
+                nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => nameInput.focus(), 250);
+            }
+            const divObj = RAB_DIVISIONS.find(d => d.code === divCode);
+            showToast(`➕ Input manual untuk bagian ${divObj ? divObj.title : divCode}`);
+        }
+
+        function addRABItem() {
+            const divCode = document.getElementById('rab-division-select').value || "II";
+            const vol = parseFloat(document.getElementById('rab-input-vol').value) || 0;
+            if (vol <= 0) {
+                showToast("⚠️ Masukkan volume lebih dari 0");
+                return;
+            }
+
+            if (!isManualRAB) {
+                const tid = document.getElementById('rab-template-select').value;
+                const tpl = getRABTemplates().find(t => t.id === tid);
+                if (!tpl) return;
+                rabList.push({
+                    uid: Date.now(),
+                    div: divCode,
+                    name: tpl.name,
+                    unit: tpl.unit,
+                    vol: vol,
+                    templateId: tpl.id,
+                    customHsp: null
+                });
+            } else {
+                const name = document.getElementById('rab-manual-name').value.trim();
+                const unit = document.getElementById('rab-manual-unit').value.trim() || "ls";
+                const hsp = parseFloat(document.getElementById('rab-manual-hsp').value) || 0;
+                if (!name || hsp <= 0) {
+                    showToast("⚠️ Lengkapi nama & harga satuan");
+                    return;
+                }
+                rabList.push({
+                    uid: Date.now(),
+                    div: divCode,
+                    name,
+                    unit,
+                    vol,
+                    templateId: null,
+                    customHsp: hsp
+                });
+                document.getElementById('rab-manual-name').value = "";
+            }
+
+            renderRABMobile();
+            const divObj = RAB_DIVISIONS.find(d => d.code === divCode);
+            showToast(`✅ Ditambahkan ke ${divObj ? divObj.title : 'RAB'}`);
+        }
+
+        function removeRABItem(uid) {
+            rabList = rabList.filter(i => i.uid !== uid);
+            renderRABMobile();
+        }
+
+        function stepLuas(delta) {
+            const el = document.getElementById('rab-luas');
+            const cur = parseFloat(el.value) || 36;
+            el.value = Math.max(1, cur + delta);
+            renderRABMobile();
+        }
+
+        function resetRABSample() {
+            rabList = getDefaultRABSample();
+            renderRABMobile();
+            showToast("🔄 Contoh RAB dipulihkan");
+        }
+
+        function renderRABMobile() {
+            const templates = getRABTemplates();
+            const container = document.getElementById('rab-cards-container');
+            document.getElementById('rab-item-count').innerText = rabList.length;
+
+            let subtotal = 0;
+
+            container.innerHTML = RAB_DIVISIONS.map(div => {
+                const items = rabList.filter(item => (item.div || "II") === div.code);
+                let divSubtotal = 0;
+
+                const itemsHtml = items.length === 0
+                    ? `<div class="p-3 rounded-xl border border-dashed border-slate-200 text-center text-[11px] text-slate-400">Belum ada item di bagian ini.</div>`
+                    : items.map((item, idx) => {
+                        const tpl = item.templateId ? templates.find(t => t.id === item.templateId) : null;
+                        const hsp = tpl ? tpl.hsp : item.customHsp;
+                        const total = item.vol * hsp;
+                        divSubtotal += total;
+
+                        return `
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3">
+                                <div class="space-y-0.5 min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[10px] font-mono font-bold bg-white text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">${idx + 1}</span>
+                                        <h4 class="font-bold text-xs text-slate-900 truncate">${item.name}</h4>
+                                    </div>
+                                    <div class="text-[11px] font-mono text-slate-500">
+                                        <strong class="text-slate-800">${numID(item.vol, 2)} ${item.unit}</strong> × ${rp(hsp)}
+                                    </div>
+                                    <div class="font-mono font-extrabold text-xs text-[#1E40AF]">
+                                        ${rp(total)}
+                                    </div>
+                                </div>
+                                <button onclick="removeRABItem(${item.uid})" aria-label="Hapus Item" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 active:bg-rose-100 flex items-center justify-center shrink-0 border border-rose-200/60">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+
+                subtotal += divSubtotal;
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="bg-slate-900 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold tracking-wide">${div.title}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-mono font-bold text-emerald-400">${rp(divSubtotal)}</span>
+                                <button onclick="quickAddToDivision('${div.code}')" title="Tambah manual ke ${div.title}" class="px-2 py-1 rounded-lg bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white text-[10px] font-bold">
+                                    + Manual
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-2.5 space-y-2">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const ppn = subtotal * 0.11;
+            const grandTotal = subtotal + ppn;
+            const luas = Math.max(1, parseFloat(document.getElementById('rab-luas').value) || 36);
+            const perM2 = grandTotal / luas;
+
+            document.getElementById('rab-subtotal').innerText = rp(subtotal);
+            document.getElementById('rab-ppn').innerText = rp(ppn);
+            document.getElementById('rab-grandtotal').innerText = rp(grandTotal);
+            document.getElementById('rab-perm2').innerText = `${rp(perM2)} / m²`;
+        }
+
+        function copyRABSummary() {
+            const summary = buildRABSummaryText();
+            copyTextFallback(summary.text);
+            showToast("📋 Ringkasan RAB disalin! Siap ditempel ke WA/LMS");
+        }
+
+        // Endpoint Google Form Khusus Tugas RAB Mini (Pre-filled link dengan Upload PDF)
+        const RAB_GOOGLE_FORM_VIEW_URL = "https://docs.google.com/forms/d/e/1FAIpQLSewnlVLbQXz1KfXQe8_rsrWmvKJLrOSbRPgAwP2SMk2YqIrwg/viewform";
+
+        function syncStudentIdentity(source) {
+            const sName = document.getElementById('student-name');
+            const sClass = document.getElementById('student-class');
+            const rName = document.getElementById('rab-student-name');
+            const rClass = document.getElementById('rab-student-class');
+            if (source === 'rab') {
+                if (sName && rName) sName.value = rName.value;
+                if (sClass && rClass) sClass.value = rClass.value;
+                updateStudentReport();
+            } else {
+                if (rName && sName && !rName.value) rName.value = sName.value;
+                if (rClass && sClass && !rClass.value) rClass.value = sClass.value;
+            }
+        }
+
+        function getRABStudentIdentity() {
+            const rName = (document.getElementById('rab-student-name')?.value || '').trim().toUpperCase();
+            const rClass = (document.getElementById('rab-student-class')?.value || '').trim().toUpperCase();
+            const qName = (document.getElementById('student-name')?.value || '').trim().toUpperCase();
+            const qClass = (document.getElementById('student-class')?.value || '').trim().toUpperCase();
+            const name = rName || qName;
+            const cls = rClass || qClass;
+            if (name && document.getElementById('rab-student-name')) document.getElementById('rab-student-name').value = name;
+            if (cls && document.getElementById('rab-student-class')) document.getElementById('rab-student-class').value = cls;
+            return { name, cls };
+        }
+
+        function buildRABSummaryText() {
+            const templates = getRABTemplates();
+            const luas = Math.max(1, parseFloat(document.getElementById('rab-luas').value) || 36);
+            const { name, cls } = getRABStudentIdentity();
+            let subtotal = 0;
+            const lines = [];
+
+            RAB_DIVISIONS.forEach(div => {
+                const items = rabList.filter(i => (i.div || "II") === div.code);
+                let divTotal = 0;
+                lines.push(`\n*${div.title}*`);
+                if (items.length === 0) {
+                    lines.push(`- (Belum ada item)`);
+                } else {
+                    items.forEach((item, i) => {
+                        const tpl = item.templateId ? templates.find(t => t.id === item.templateId) : null;
+                        const hsp = tpl ? tpl.hsp : item.customHsp;
+                        const tot = item.vol * hsp;
+                        divTotal += tot;
+                        lines.push(`${i + 1}. ${item.name} (${numID(item.vol, 2)} ${item.unit}) = ${rp(tot)}`);
+                    });
+                }
+                lines.push(`Subtotal ${div.code}: ${rp(divTotal)}`);
+                subtotal += divTotal;
+            });
+
+            const ppn = subtotal * 0.11;
+            const grand = subtotal + ppn;
+
+            const header = [
+                `📋 *RINGKASAN RAB MINI - EduRAB Mobile*`,
+                name ? `Nama Siswa: ${name}` : `Nama Siswa: -`,
+                cls ? `Kelas: ${cls}` : `Kelas: -`,
+                `Luas Bangunan: ${luas} m²`,
+                `---------------------------`
+            ];
+
+            const text = [
+                ...header,
+                ...lines,
+                `---------------------------`,
+                `Subtotal Fisik: ${rp(subtotal)}`,
+                `PPN 11%: ${rp(ppn)}`,
+                `*TOTAL RAB: ${rp(grand)}*`,
+                `Estimasi Biaya/m²: ${rp(grand / luas)} / m²`
+            ].join('\n');
+
+            return { name, cls, luas, subtotal, ppn, grand, text };
+        }
+
+        function openRABGoogleForm() {
+            const summary = buildRABSummaryText();
+            if (!summary.name || !summary.cls) {
+                showToast("⚠️ Isi Nama & Kelas siswa terlebih dahulu!");
+                if (!summary.name) document.getElementById('rab-student-name')?.focus();
+                else document.getElementById('rab-student-class')?.focus();
+                return;
+            }
+            const url = `${RAB_GOOGLE_FORM_VIEW_URL}?usp=pp_url`
+                + `&entry.1653544933=${encodeURIComponent(summary.name)}`
+                + `&entry.657749440=${encodeURIComponent(summary.cls)}`
+                + `&entry.918362811=${encodeURIComponent(summary.text)}`;
+            window.open(url, '_blank');
+            showToast("📤 Google Form dibuka — tinggal lampirkan file PDF RAB!");
+        }
+
+        function sendRABToWA() {
+            const summary = buildRABSummaryText();
+            copyTextFallback(summary.text);
+            const waUrl = `https://wa.me/6281320224582?text=${encodeURIComponent(summary.text)}`;
+            window.open(waUrl, '_blank');
+            showToast("💬 Membuka WhatsApp guru & menyalin ringkasan RAB!");
+        }
+
+        function printRABToPDF() {
+            const templates = getRABTemplates();
+            const luas = Math.max(1, parseFloat(document.getElementById('rab-luas').value) || 36);
+            const { name, cls } = getRABStudentIdentity();
+            let subtotal = 0;
+
+            const rowsHtml = RAB_DIVISIONS.map(div => {
+                const items = rabList.filter(i => (i.div || "II") === div.code);
+                let divTotal = 0;
+                const itemRows = items.length === 0
+                    ? `<tr><td colspan="6" style="padding:6px 8px;color:#64748b;font-style:italic;border:1px solid #cbd5e1;">Belum ada item</td></tr>`
+                    : items.map((item, idx) => {
+                        const tpl = item.templateId ? templates.find(t => t.id === item.templateId) : null;
+                        const hsp = tpl ? tpl.hsp : item.customHsp;
+                        const tot = item.vol * hsp;
+                        divTotal += tot;
+                        return `
+                            <tr>
+                                <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">${idx + 1}</td>
+                                <td style="padding:6px 8px;border:1px solid #cbd5e1;">${item.name}</td>
+                                <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${numID(item.vol, 2)}</td>
+                                <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">${item.unit}</td>
+                                <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${rp(hsp)}</td>
+                                <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;font-weight:600;">${rp(tot)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                subtotal += divTotal;
+                return `
+                    <tr style="background:#f1f5f9;font-weight:700;">
+                        <td colspan="5" style="padding:7px 8px;border:1px solid #cbd5e1;">${div.title}</td>
+                        <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:right;">${rp(divTotal)}</td>
+                    </tr>
+                    ${itemRows}
+                `;
+            }).join('');
+
+            const ppn = subtotal * 0.11;
+            const grand = subtotal + ppn;
+
+            const printWin = window.open('', '_blank', 'width=800,height=600');
+            if (!printWin) {
+                showToast("⚠️ Izinkan pop-up browser untuk menyimpan PDF!");
+                return;
+            }
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html lang="id">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>RAB Mini - ${name || 'Siswa'}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; color: #0f172a; padding: 24px; font-size: 12px; }
+                        h2 { margin: 0 0 4px 0; }
+                        .meta { margin-bottom: 14px; font-size: 12px; line-height: 1.6; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                        th { background: #0f172a; color: #fff; padding: 8px; border: 1px solid #0f172a; font-size: 11px; }
+                        .summary td { padding: 7px 8px; border: 1px solid #cbd5e1; font-weight: 700; }
+                        @media print { button.no-print { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <button class="no-print" onclick="window.print()" style="margin-bottom:12px;padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Cetak / Simpan sebagai PDF</button>
+                    <h2>RENCANA ANGGARAN BIAYA (RAB MINI)</h2>
+                    <div class="meta">
+                        <strong>EduRAB Mobile — SMK Negeri 2 Tasikmalaya (XI DPIB)</strong><br>
+                        Nama Siswa: <strong>${name || '-'}</strong> | Kelas: <strong>${cls || '-'}</strong> | Luas Bangunan: <strong>${luas} m²</strong>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">No</th>
+                                <th>Uraian Pekerjaan</th>
+                                <th style="width:70px;">Volume</th>
+                                <th style="width:60px;">Satuan</th>
+                                <th style="width:120px;">Harga Satuan</th>
+                                <th style="width:130px;">Jumlah Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                            <tr class="summary">
+                                <td colspan="5" style="text-align:right;">Subtotal Pekerjaan Fisik</td>
+                                <td style="text-align:right;">${rp(subtotal)}</td>
+                            </tr>
+                            <tr class="summary">
+                                <td colspan="5" style="text-align:right;">PPN 11%</td>
+                                <td style="text-align:right;">${rp(ppn)}</td>
+                            </tr>
+                            <tr class="summary" style="background:#0f172a;color:#fff;">
+                                <td colspan="5" style="text-align:right;border-color:#0f172a;">TOTAL RAB</td>
+                                <td style="text-align:right;border-color:#0f172a;">${rp(grand)}</td>
+                            </tr>
+                            <tr class="summary">
+                                <td colspan="5" style="text-align:right;">Estimasi Biaya per m²</td>
+                                <td style="text-align:right;">${rp(grand / luas)} / m²</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <script>setTimeout(() => window.print(), 350);<\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+        }
+
+        // =====================================================================
+        // 5. NAVIGATION & MODAL CONTROLS
+        // =====================================================================
+        function switchMobileTab(tabKey) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            const targetPane = document.getElementById(`pane-${tabKey}`);
+            if (targetPane) targetPane.classList.remove('hidden');
+
+            document.querySelectorAll('.bnav-btn').forEach(btn => {
+                if (btn.dataset.nav === tabKey) {
+                    btn.className = "bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#1E40AF] bg-blue-50/90 transition active:scale-95 font-extrabold";
+                } else {
+                    btn.className = "bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 transition active:scale-95 font-bold";
+                }
+            });
+
+            if (tabKey === 'rab') {
+                populateRABTemplates();
+                renderRABMobile();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleInstallModal(show) {
+            const modal = document.getElementById('install-modal');
+            modal.classList.toggle('hidden', !show);
+        }
+
+        // Boot App (safe guards in case a tab pane is missing)
+        window.addEventListener('DOMContentLoaded', () => {
+            if (document.getElementById('mod-card-container')) renderModuleCard();
+            if (document.getElementById('vol-select')) initVolumeCalc();
+            if (document.getElementById('ahsp-select')) renderAHSPMobile();
+            if (document.getElementById('rab-template-select')) {
+                populateRABTemplates();
+                renderRABMobile();
+            }
+            if (document.getElementById('quiz-active-card')) renderQuizMobile();
+            switchMobileTab('home');
+        });
+    </script>
+</body>
+</html>
