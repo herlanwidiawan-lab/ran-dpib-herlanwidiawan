@@ -613,6 +613,26 @@
                             </select>
                         </div>
                     </div>
+
+                    <!-- Tombol Pengumpulan Tugas RAB Mini -->
+                    <div class="space-y-2 pt-1">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="printRABToPDF()" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 transition text-white font-bold text-xs shadow-sm">
+                                🖨️ Simpan PDF RAB
+                            </button>
+                            <button onclick="openRABGoogleForm()" class="py-2.5 px-3 rounded-xl bg-[#1E40AF] hover:bg-blue-800 active:scale-95 transition text-white font-bold text-xs shadow-sm">
+                                📤 Upload PDF (Form)
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="sendRABToWA()" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-extrabold text-xs shadow-sm">
+                                💬 Kirim Ringkasan ke WA
+                            </button>
+                            <button onclick="copyRABSummary()" class="py-2.5 px-3 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs shadow-sm">
+                                📋 Salin
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </section>
 
