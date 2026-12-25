@@ -600,28 +600,17 @@
                     </div>
 
                     <!-- Identitas Siswa untuk PDF & Google Form -->
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
-                        <input type="text" id="rab-student-name" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('rab');" placeholder="NAMA SISWA..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
-                        <input type="text" id="rab-student-class" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('rab');" placeholder="KELAS (XI DPIB 1)..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
-                    </div>
-
-                    <!-- 3 Tombol Lengkap: Simpan PDF, Upload PDF ke Google Form, WA & Salin -->
-                    <div class="space-y-2">
+                    <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-400">Wajib Diisi Sebelum Mengumpulkan Tugas</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button onclick="printRABToPDF()" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 transition text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                                🖨️ Simpan PDF RAB
-                            </button>
-                            <button onclick="openRABGoogleForm()" class="py-2.5 px-3 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                                📤 Upload PDF (Form)
-                            </button>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button onclick="sendRABToWA()" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
-                                💬 Kirim Ringkasan ke WA
-                            </button>
-                            <button onclick="copyRABSummary()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 transition text-slate-200 font-bold text-xs">
-                                📋 Salin
-                            </button>
+                            <input type="text" id="rab-student-name" required oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('rab');" placeholder="NAMA SISWA (WAJIB)..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
+                            <select id="rab-student-class" required onchange="syncStudentIdentity('rab');" class="w-full bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-xl p-2.5 uppercase">
+                                <option value="">-- PILIH KELAS --</option>
+                                <option value="XI DPIB 1">XI DPIB 1</option>
+                                <option value="XI DPIB 2">XI DPIB 2</option>
+                                <option value="XI DPIB 3">XI DPIB 3</option>
+                                <option value="XI DPIB 4">XI DPIB 4</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -712,7 +701,13 @@
 
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="student-name" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('quiz'); updateStudentReport();" placeholder="NAMA LENGKAP..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
-                        <input type="text" id="student-class" oninput="this.value = this.value.toUpperCase(); syncStudentIdentity('quiz'); updateStudentReport();" placeholder="KELAS (XI DPIB 1)..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs font-semibold rounded-xl p-2.5 uppercase">
+                        <select id="student-class" onchange="syncStudentIdentity('quiz'); updateStudentReport();" class="w-full bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-xl p-2.5 uppercase">
+                            <option value="">-- PILIH KELAS --</option>
+                            <option value="XI DPIB 1">XI DPIB 1</option>
+                            <option value="XI DPIB 2">XI DPIB 2</option>
+                            <option value="XI DPIB 3">XI DPIB 3</option>
+                            <option value="XI DPIB 4">XI DPIB 4</option>
+                        </select>
                     </div>
 
                     <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80 flex items-center justify-between text-xs">
@@ -1100,7 +1095,6 @@
             const item = mobileQuizData.find(q => q.id === currentId);
             const chosen = quizSelections[currentId];
             const answered = chosen !== undefined;
-            const isRight = chosen === item.ans;
 
             document.getElementById('quiz-active-badge').innerText = `${totalActive} Soal`;
 
@@ -1118,22 +1112,19 @@
             document.getElementById('quiz-live-progress').innerText = `${answeredActive} / ${totalActive} Dijawab`;
             document.getElementById('quiz-live-score').innerText = scoreActive;
 
-            // Render Grid Nomor Soal
+            // Render Grid Nomor Soal (netral: hanya menandai sudah dijawab, tanpa membocorkan benar/salah)
             const gridEl = document.getElementById('quiz-grid-buttons');
             gridEl.innerHTML = activeQuizIds.map((id, idx) => {
-                const qObj = mobileQuizData.find(q => q.id === id);
                 const sel = quizSelections[id];
                 let bg = "bg-slate-800 text-slate-300 border-slate-700";
                 if (sel !== undefined) {
-                    bg = (sel === qObj.ans)
-                        ? "bg-emerald-600 text-white border-emerald-500"
-                        : "bg-rose-600 text-white border-rose-500";
+                    bg = "bg-[#1E40AF] text-white border-blue-500";
                 }
                 const ring = idx === currentQuizPos ? "ring-2 ring-[#F97316] ring-offset-1 ring-offset-[#0F172A]" : "";
                 return `<button onclick="jumpQuizPos(${idx})" class="h-7 rounded-lg text-[10px] font-mono font-bold border transition ${bg} ${ring}">${idx + 1}</button>`;
             }).join('');
 
-            // Render Kartu Soal Aktif
+            // Render Kartu Soal Aktif (tanpa membocorkan kunci jawaban & pembahasan)
             const cardEl = document.getElementById('quiz-active-card');
             cardEl.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
@@ -1149,9 +1140,8 @@
                     ${item.opts.map((opt, oIdx) => {
                         let style = "bg-slate-50 border-slate-200 text-slate-700 active:bg-slate-100";
                         if (answered) {
-                            if (oIdx === item.ans) style = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
-                            else if (oIdx === chosen) style = "bg-rose-50 border-rose-500 text-rose-900 font-semibold";
-                            else style = "bg-slate-50 border-slate-200 opacity-50 text-slate-500";
+                            if (oIdx === chosen) style = "bg-blue-50 border-[#1E40AF] text-[#1E40AF] font-bold";
+                            else style = "bg-slate-50 border-slate-200 opacity-55 text-slate-500";
                         }
                         return `
                             <button onclick="selectQuizOpt(${currentId}, ${oIdx})" ${answered ? 'disabled' : ''}
@@ -1165,8 +1155,8 @@
                     }).join('')}
                 </div>
                 ${answered ? `
-                    <div class="p-3 rounded-xl text-[11px] leading-relaxed ${isRight ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
-                        <strong>${isRight ? '✔ Jawaban Tepat!' : '✘ Belum Tepat.'}</strong> ${item.exp}
+                    <div class="p-3 rounded-xl text-[11px] leading-relaxed bg-blue-50 text-slate-700 border border-blue-200">
+                        <strong>✔ Jawaban telah disimpan.</strong> Kunci jawaban disembunyikan agar kamu terus berlatih — pelajari kembali <strong>Modul Materi</strong> untuk memverifikasi konsepnya.
                     </div>
                 ` : ''}
             `;
@@ -2276,6 +2266,8 @@
         }
 
         function copyRABSummary() {
+            const id = requireRABIdentity();
+            if (!id) return;
             const summary = buildRABSummaryText();
             copyTextFallback(summary.text);
             showToast("📋 Ringkasan RAB disalin! Siap ditempel ke WA/LMS");
@@ -2290,12 +2282,12 @@
             const rName = document.getElementById('rab-student-name');
             const rClass = document.getElementById('rab-student-class');
             if (source === 'rab') {
-                if (sName && rName) sName.value = rName.value;
-                if (sClass && rClass) sClass.value = rClass.value;
+                if (sName && rName) sName.value = rName.value.toUpperCase();
+                if (sClass && rClass) sClass.value = rClass.value.toUpperCase();
                 updateStudentReport();
             } else {
-                if (rName && sName && !rName.value) rName.value = sName.value;
-                if (rClass && sClass && !rClass.value) rClass.value = sClass.value;
+                if (rName && sName) rName.value = sName.value.toUpperCase();
+                if (rClass && sClass) rClass.value = sClass.value.toUpperCase();
             }
         }
 
@@ -2309,6 +2301,21 @@
             if (name && document.getElementById('rab-student-name')) document.getElementById('rab-student-name').value = name;
             if (cls && document.getElementById('rab-student-class')) document.getElementById('rab-student-class').value = cls;
             return { name, cls };
+        }
+
+        function requireRABIdentity() {
+            const id = getRABStudentIdentity();
+            if (!id.name) {
+                showToast("⚠️ Nama siswa wajib diisi terlebih dahulu!");
+                document.getElementById('rab-student-name')?.focus();
+                return null;
+            }
+            if (!id.cls) {
+                showToast("⚠️ Silakan pilih Kelas (XI DPIB 1 - 4)!");
+                document.getElementById('rab-student-class')?.focus();
+                return null;
+            }
+            return id;
         }
 
         function buildRABSummaryText() {
@@ -2362,13 +2369,8 @@
         }
 
         function openRABGoogleForm() {
+            if (!requireRABIdentity()) return;
             const summary = buildRABSummaryText();
-            if (!summary.name || !summary.cls) {
-                showToast("⚠️ Isi Nama & Kelas siswa terlebih dahulu!");
-                if (!summary.name) document.getElementById('rab-student-name')?.focus();
-                else document.getElementById('rab-student-class')?.focus();
-                return;
-            }
             const url = `${RAB_GOOGLE_FORM_VIEW_URL}?usp=pp_url`
                 + `&entry.1653544933=${encodeURIComponent(summary.name)}`
                 + `&entry.657749440=${encodeURIComponent(summary.cls)}`
@@ -2378,6 +2380,7 @@
         }
 
         function sendRABToWA() {
+            if (!requireRABIdentity()) return;
             const summary = buildRABSummaryText();
             copyTextFallback(summary.text);
             const waUrl = `https://wa.me/6281320224582?text=${encodeURIComponent(summary.text)}`;
@@ -2386,9 +2389,11 @@
         }
 
         function printRABToPDF() {
+            const id = requireRABIdentity();
+            if (!id) return;
             const templates = getRABTemplates();
             const luas = Math.max(1, parseFloat(document.getElementById('rab-luas').value) || 36);
-            const { name, cls } = getRABStudentIdentity();
+            const { name, cls } = id;
             let subtotal = 0;
 
             const rowsHtml = RAB_DIVISIONS.map(div => {
