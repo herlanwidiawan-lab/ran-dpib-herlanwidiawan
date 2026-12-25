@@ -324,93 +324,77 @@
                                 <option value="sloof">Sloof (2 sisi)</option>
                                 <option value="kolom">Kolom (4 sisi)</option>
                                 <option value="balok">Balok Gantung (3 sisi)</option>
+                                <option value="footplat">Pondasi Setempat (Footplat)</option>
+                                <option value="pedestal">Kolom Pedestal (4 sisi)</option>
+                                <option value="plat_lantai">Plat Lantai (Bawah)</option>
+                                <option value="plat_atap">Plat Atap (Bawah)</option>
+                                <option value="lisplank">Lisplank Beton (2 sisi+bawah)</option>
+                                <option value="plat_tangga">Plat Tangga (Miring)</option>
                             </select>
                             <input type="text" id="bd-name" value="Sloof 15/20" placeholder="Nama elemen..." class="w-full bg-slate-50 border border-slate-300 text-xs font-bold rounded-xl p-2.5">
                         </div>
+
+                        <!-- Sketsa Interaktif Dimensi P, L (Alas) & T (Vertikal) -->
+                        <div id="bd-svg-box" class="w-full h-36 bg-[#0F172A] rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden">
+                            <!-- Rendered by JS -->
+                        </div>
+
+                        <!-- Input Dimensi Bangun Ruang: P & L (Alas), T (Vertikal) -->
                         <div class="grid grid-cols-3 gap-2">
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Lebar b (cm)</label>
-                                <input type="number" id="bd-b" value="15" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                                <label id="lbl-bd-p" class="block text-[10px] font-bold text-slate-500 mb-0.5">Panjang P (m)</label>
+                                <input type="number" id="bd-p" value="12" min="0.1" step="0.1" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Tinggi h (cm)</label>
-                                <input type="number" id="bd-h" value="20" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                                <label id="lbl-bd-b" class="block text-[10px] font-bold text-slate-500 mb-0.5">Lebar L (cm)</label>
+                                <input type="number" id="bd-b" value="15" min="5" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Panjang/T (m)</label>
-                                <input type="number" id="bd-p" value="20" step="0.5" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                                <label id="lbl-bd-h" class="block text-[10px] font-bold text-slate-500 mb-0.5">Tinggi T (cm)</label>
+                                <input type="number" id="bd-h" value="20" min="5" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
+
+                        <div class="grid grid-cols-3 gap-2">
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Jumlah Elemen (bh)</label>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Jumlah Unit</label>
                                 <input type="number" id="bd-qty" value="1" min="1" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Selimut Beton (cm)</label>
-                                <input type="number" id="bd-cover" value="2.5" step="0.5" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Selimut (cm)</label>
+                                <input type="number" id="bd-cover" value="2.5" min="1" step="0.5" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Begel (Ø/Jarak)</label>
+                                <div class="flex gap-1">
+                                    <input type="number" id="bd-stirrup-d" value="8" min="6" oninput="calcBetonDetail()" class="w-1/2 bg-slate-50 border border-slate-300 text-[11px] font-mono font-bold rounded-xl p-2 text-center" title="Diameter Begel (mm)">
+                                    <input type="number" id="bd-stirrup-sp" value="15" min="5" oninput="calcBetonDetail()" class="w-1/2 bg-slate-50 border border-slate-300 text-[11px] font-mono font-bold rounded-xl p-2 text-center" title="Jarak Begel (cm)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Besi Tulangan Utama Multi-Ukuran -->
+                        <div class="space-y-2 pt-2 border-t border-slate-100">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-extrabold uppercase text-slate-600">Besi Tulangan Utama (Multi-Ukuran)</span>
+                                <button onclick="addMainBarRow()" class="text-[10px] font-bold text-[#F97316] underline">+ Ukuran Besi</button>
+                            </div>
+                            <div id="bd-main-bars-list" class="space-y-1.5">
+                                <!-- Rendered by JS -->
                             </div>
                         </div>
                     </div>
 
-                    <!-- Tulangan Utama (Multi Ukuran Besi) -->
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Besi Tulangan Utama</h3>
-                                <p class="text-[10px] text-slate-500">Bisa menambah 2 atau lebih ukuran diameter besi.</p>
-                            </div>
-                            <button onclick="addMainBarRow()" class="px-2.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white text-[10px] font-bold">
-                                + Ukuran Besi
-                            </button>
-                        </div>
-                        <div id="bd-main-bars-list" class="space-y-2">
-                            <!-- Rows rendered by JS -->
-                        </div>
-                    </div>
-
-                    <!-- Besi Begel / Sengkang -->
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Besi Begel / Sengkang</h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Diameter Begel (mm)</label>
-                                <select id="bd-stirrup-d" onchange="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2">
-                                    <option value="6">Ø6 mm</option>
-                                    <option value="8" selected>Ø8 mm</option>
-                                    <option value="10">Ø10 mm</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Jarak Begel (cm)</label>
-                                <input type="number" id="bd-stirrup-sp" value="15" min="5" step="1" oninput="calcBetonDetail()" class="w-full bg-slate-50 border border-slate-300 text-xs font-mono font-bold rounded-xl p-2 text-center">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Ringkasan 4 Bagian Beton -->
+                    <!-- Hasil Perhitungan Detail Beton -->
                     <div class="bg-[#0F172A] text-white p-4 rounded-2xl shadow-lg border border-slate-800 space-y-3">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Hasil Rincian 4 Item Pekerjaan Beton</div>
-                        <div class="space-y-2 text-xs">
-                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
-                                <span class="text-slate-300">1. Beton</span>
-                                <span id="bd-res-beton" class="font-mono font-extrabold text-emerald-400">0,00 m³</span>
-                            </div>
-                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
-                                <span class="text-slate-300">2. Besi Tulangan Utama</span>
-                                <span id="bd-res-main" class="font-mono font-extrabold text-sky-400">0,00 kg</span>
-                            </div>
-                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
-                                <span class="text-slate-300">3. Besi Begel / Sengkang</span>
-                                <span id="bd-res-stirrup" class="font-mono font-extrabold text-amber-400">0,00 kg</span>
-                            </div>
-                            <div class="flex justify-between items-center bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700">
-                                <span class="text-slate-300">4. Bekisting</span>
-                                <span id="bd-res-bekisting" class="font-mono font-extrabold text-[#F97316]">0,00 m²</span>
-                            </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Rincian Kebutuhan Struktur</span>
+                            <span class="text-[10px] font-mono font-bold text-emerald-400">Otomatis 4 Item</span>
                         </div>
-                        <div id="bd-main-breakdown" class="text-[10px] font-mono text-slate-400 space-y-0.5 pt-1 border-t border-slate-800"></div>
-                        <button onclick="pushBetonDetailToRAB()" class="w-full py-3 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs shadow-sm">
+                        <div id="bd-results-box">
+                            <!-- Rendered by JS -->
+                        </div>
+                        <button onclick="addBetonDetailToRAB()" class="w-full py-2.5 px-3 rounded-xl bg-[#F97316] hover:bg-orange-600 active:scale-95 transition text-white font-extrabold text-xs shadow-sm">
                             + Masukkan 4 Item ke RAB Mini (II. Struktur)
                         </button>
                     </div>
@@ -421,34 +405,32 @@
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Analisa Harga Satuan</label>
-                            <div class="flex items-center gap-1.5">
-                                <span id="ahsp-unit-tag" class="text-[10px] font-mono font-bold bg-orange-100 text-[#F97316] px-2 py-0.5 rounded-full">per m³</span>
-                                <button onclick="toggleNewAHSPForm()" class="text-[10px] font-bold bg-[#1E40AF] hover:bg-blue-800 active:scale-95 transition text-white px-2.5 py-1 rounded-full">
-                                    + AHSP Baru
-                                </button>
+                            <div class="flex items-center gap-2">
+                                <span id="ahsp-unit-tag" class="text-[10px] font-mono font-bold bg-blue-50 text-[#1E40AF] px-2 py-0.5 rounded-full border border-blue-200">per m³</span>
+                                <button onclick="toggleNewAHSPForm()" class="text-[10px] font-extrabold bg-[#F97316] hover:bg-orange-600 text-white px-2.5 py-1 rounded-lg active:scale-95 transition">+ AHSP Baru</button>
                             </div>
                         </div>
                         <select id="ahsp-select" onchange="renderAHSPMobile()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl p-2.5">
-                            <option value="galian">Galian Tanah Biasa (1 m)</option>
+                            <option value="galian">Galian Tanah Pondasi (1 m)</option>
                             <option value="pondasi">Pasangan Pondasi Batu Kali 1:4</option>
                             <option value="bata">Pasangan Dinding Bata Merah 1:4</option>
                             <option value="beton">Beton Struktur K-225</option>
                         </select>
                     </div>
 
-                    <!-- Form Tambah AHSP Baru (Collapsible) -->
-                    <div id="ahsp-new-form" class="hidden bg-white p-4 rounded-2xl shadow-sm border-2 border-dashed border-[#1E40AF]/40 space-y-3">
+                    <!-- Form Tambah AHSP Kustom -->
+                    <div id="ahsp-new-form" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-orange-200 space-y-3">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E40AF]">Tambah AHSP Kustom</h3>
-                            <button onclick="toggleNewAHSPForm()" class="text-[11px] font-bold text-slate-400 hover:text-slate-700">✕ Tutup</button>
+                            <span class="text-xs font-extrabold text-[#F97316] uppercase tracking-wider">Tambah AHSP Kustom</span>
+                            <button onclick="toggleNewAHSPForm()" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕</button>
                         </div>
 
-                        <!-- Pilihan Mode Input: Koefisien SNI vs Harga Langsung -->
+                        <!-- Toggle 2 Mode AHSP -->
                         <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
-                            <button type="button" id="ahsp-mode-sni" onclick="setNewAHSPMode('sni')" class="py-1.5 px-2 rounded-lg text-[10px] font-extrabold bg-[#0F172A] text-white shadow-sm transition">
+                            <button id="ahsp-mode-sni" onclick="setNewAHSPMode('sni')" class="py-1.5 px-2 rounded-lg text-[10px] font-extrabold bg-[#0F172A] text-white shadow-sm transition">
                                 📐 Pakai Koefisien SNI
                             </button>
-                            <button type="button" id="ahsp-mode-direct" onclick="setNewAHSPMode('direct')" class="py-1.5 px-2 rounded-lg text-[10px] font-bold text-slate-600 transition">
+                            <button id="ahsp-mode-direct" onclick="setNewAHSPMode('direct')" class="py-1.5 px-2 rounded-lg text-[10px] font-bold text-slate-600 transition">
                                 💵 Harga Langsung (LS)
                             </button>
                         </div>
@@ -1657,13 +1639,13 @@
             const activeCls = "py-2.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#0F172A] text-white shadow-sm transition";
             const idleCls = "py-2.5 px-2 rounded-lg text-[11px] font-bold text-slate-600 transition";
 
-            volView.classList.toggle('hidden', mode !== 'vol');
-            betonView.classList.toggle('hidden', mode !== 'beton');
-            ahspView.classList.toggle('hidden', mode !== 'ahsp');
+            if (volView) volView.classList.toggle('hidden', mode !== 'vol');
+            if (betonView) betonView.classList.toggle('hidden', mode !== 'beton');
+            if (ahspView) ahspView.classList.toggle('hidden', mode !== 'ahsp');
 
-            pillVol.className = mode === 'vol' ? activeCls : idleCls;
-            pillBeton.className = mode === 'beton' ? activeCls : idleCls;
-            pillAhsp.className = mode === 'ahsp' ? activeCls : idleCls;
+            if (pillVol) pillVol.className = mode === 'vol' ? activeCls : idleCls;
+            if (pillBeton) pillBeton.className = mode === 'beton' ? activeCls : idleCls;
+            if (pillAhsp) pillAhsp.className = mode === 'ahsp' ? activeCls : idleCls;
 
             if (mode === 'ahsp') renderAHSPMobile();
             if (mode === 'beton') {
@@ -1721,99 +1703,201 @@
         function calcBetonDetail() {
             const type = document.getElementById('bd-type')?.value || 'sloof';
             const name = (document.getElementById('bd-name')?.value || 'Struktur Beton').trim();
+            const isVerticalCol = (type === 'kolom' || type === 'pedestal');
+
+            // Update label input sesuai konsep bangun ruang: P & L = alas, T = vertikal
+            const lblP = document.getElementById('lbl-bd-p');
+            const lblB = document.getElementById('lbl-bd-b');
+            const lblH = document.getElementById('lbl-bd-h');
+            if (isVerticalCol) {
+                if (lblP) lblP.innerText = 'Panjang Alas P (cm)';
+                if (lblB) lblB.innerText = 'Lebar Alas L (cm)';
+                if (lblH) lblH.innerText = 'Tinggi T (m)';
+            } else {
+                if (lblP) lblP.innerText = (type === 'plat_tangga') ? 'Panjang Miring P (m)' : 'Panjang Alas P (m)';
+                if (lblB) lblB.innerText = 'Lebar Alas L (cm)';
+                if (lblH) lblH.innerText = (type.startsWith('plat_')) ? 'Tebal T (cm)' : 'Tinggi T (cm)';
+            }
+
+            const pVal = parseFloat(document.getElementById('bd-p')?.value) || 0;
             const bCm = parseFloat(document.getElementById('bd-b')?.value) || 15;
-            const hCm = parseFloat(document.getElementById('bd-h')?.value) || 20;
-            const pM = parseFloat(document.getElementById('bd-p')?.value) || 0;
+            const hVal = parseFloat(document.getElementById('bd-h')?.value) || 20;
             const qty = Math.max(1, parseInt(document.getElementById('bd-qty')?.value) || 1);
             const coverCm = parseFloat(document.getElementById('bd-cover')?.value) || 2.5;
             const stirrupD = parseFloat(document.getElementById('bd-stirrup-d')?.value) || 8;
             const stirrupSpCm = Math.max(5, parseFloat(document.getElementById('bd-stirrup-sp')?.value) || 15);
 
+            // Konversi ke meter sesuai orientasi bangun ruang (P & L = alas, T = vertikal)
+            const pM = isVerticalCol ? (pVal / 100) : pVal;
             const bM = bCm / 100;
-            const hM = hCm / 100;
-            const totalLen = pM * qty;
+            const hM = isVerticalCol ? hVal : (hVal / 100);
 
-            // 1. Volume Beton (m³)
-            const volBeton = bM * hM * totalLen;
+            // Dimensi penampang untuk tulangan/begel & panjang utama batang
+            const secW = isVerticalCol ? pVal : bCm; // cm
+            const secH = isVerticalCol ? bCm : hVal; // cm
+            const barLenSingle = isVerticalCol ? hM : pM; // m
+            const totalBarLen = barLenSingle * qty;
+
+            // Update sketsa SVG sesuai jenis elemen beton (P & L di alas, T vertikal)
+            const svgBox = document.getElementById('bd-svg-box');
+            if (svgBox) {
+                const lblPText = isVerticalCol ? `P=${pVal}cm` : `P=${pVal}m`;
+                const lblLText = `L=${bCm}cm`;
+                const lblTText = isVerticalCol ? `T=${hVal}m` : `T=${hVal}cm`;
+                let sketch = '';
+                if (type === 'footplat') {
+                    sketch = `<svg viewBox="0 0 320 140" class="w-full h-full">
+                        <polygon points="80,85 240,85 260,110 60,110" fill="rgba(56,189,248,0.22)" stroke="#38BDF8" stroke-width="2"/>
+                        <rect x="135" y="30" width="50" height="55" fill="rgba(249,115,22,0.25)" stroke="#F97316" stroke-width="2"/>
+                        <text x="160" y="128" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">${lblPText} (Panjang Alas)</text>
+                        <text x="270" y="102" fill="#34D399" font-size="10" font-family="monospace">${lblTText}</text>
+                        <text x="58" y="100" fill="#FBBF24" font-size="10" font-family="monospace" text-anchor="middle">${lblLText}</text>
+                    </svg>`;
+                } else if (type === 'plat_lantai' || type === 'plat_atap') {
+                    sketch = `<svg viewBox="0 0 320 140" class="w-full h-full">
+                        <polygon points="70,55 230,55 260,85 100,85" fill="rgba(56,189,248,0.25)" stroke="#38BDF8" stroke-width="2"/>
+                        <polygon points="100,85 260,85 260,102 100,102" fill="rgba(249,115,22,0.3)" stroke="#F97316" stroke-width="2"/>
+                        <polygon points="70,55 100,85 100,102 70,72" fill="rgba(14,165,233,0.2)" stroke="#38BDF8" stroke-width="1.5"/>
+                        <text x="180" y="122" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">${lblPText} (Panjang Alas)</text>
+                        <text x="266" y="98" fill="#34D399" font-size="10" font-family="monospace">${lblTText}</text>
+                        <text x="52" y="92" fill="#FBBF24" font-size="10" font-family="monospace" text-anchor="middle">${lblLText}</text>
+                    </svg>`;
+                } else if (type === 'lisplank') {
+                    sketch = `<svg viewBox="0 0 320 140" class="w-full h-full">
+                        <rect x="65" y="45" width="180" height="55" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2"/>
+                        <line x1="65" y1="45" x2="88" y2="30" stroke="#38BDF8" stroke-width="1.5"/>
+                        <line x1="245" y1="45" x2="268" y2="30" stroke="#38BDF8" stroke-width="1.5"/>
+                        <line x1="88" y1="30" x2="268" y2="30" stroke="#38BDF8" stroke-width="1.5"/>
+                        <text x="155" y="118" fill="#38BDF8" font-size="11" font-family="monospace" text-anchor="middle">${lblPText} (Panjang Alas)</text>
+                        <text x="252" y="76" fill="#34D399" font-size="10" font-family="monospace">${lblTText}</text>
+                        <text x="175" y="22" fill="#FBBF24" font-size="10" font-family="monospace" text-anchor="middle">${lblLText} (Lebar Alas)</text>
+                    </svg>`;
+                } else if (type === 'plat_tangga') {
+                    sketch = `<svg viewBox="0 0 320 140" class="w-full h-full">
+                        <polygon points="60,105 240,30 255,48 75,123" fill="rgba(56,189,248,0.22)" stroke="#38BDF8" stroke-width="2"/>
+                        <polyline points="85,95 85,78 110,78 110,63 135,63 135,48 160,48 160,33" fill="none" stroke="#F97316" stroke-width="2"/>
+                        <text x="175" y="118" fill="#38BDF8" font-size="10" font-family="monospace" text-anchor="middle">${lblPText} (Panjang Miring)</text>
+                        <text x="260" y="45" fill="#34D399" font-size="10" font-family="monospace">${lblTText}</text>
+                        <text x="72" y="45" fill="#FBBF24" font-size="10" font-family="monospace">${lblLText}</text>
+                    </svg>`;
+                } else if (isVerticalCol) {
+                    sketch = `<svg viewBox="0 0 320 140" class="w-full h-full">
+                        <rect x="130" y="22" width="60" height="92" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2"/>
+                        <polygon points="130,22 148,12 208,12 190,22" fill="rgba(249,115,22,0.22)" stroke="#38BDF8" stroke-width="1.5"/>
+                        <polygon points="190,22 208,12 208,104 190,114" fill="rgba(14,165,233,0.18)" stroke="#38BDF8" stroke-width="1.5"/>
+                        <text x="160" y="130" fill="#38BDF8" font-size="10" font-family="monospace" text-anchor="middle">${lblPText} (Alas)</text>
+                        <text x="215" y="68" fill="#34D399" font-size="10" font-family="monospace">${lblTText}</text>
+                        <text x="200" y="118" fill="#FBBF24" font-size="10" font-family="monospace">${lblLText}</text>
+                    </svg>`;
+                } else {
+                    sketch = `<svg viewBox="0 0 320 140" class="w-full h-full">
+                        <rect x="75" y="55" width="145" height="45" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2"/>
+                        <polygon points="75,55 98,38 243,38 220,55" fill="rgba(249,115,22,0.22)" stroke="#38BDF8" stroke-width="1.5"/>
+                        <polygon points="220,55 243,38 243,83 220,100" fill="rgba(14,165,233,0.2)" stroke="#38BDF8" stroke-width="1.5"/>
+                        <text x="148" y="118" fill="#38BDF8" font-size="10" font-family="monospace" text-anchor="middle">${lblPText} (Panjang Alas)</text>
+                        <text x="250" y="74" fill="#34D399" font-size="10" font-family="monospace">${lblTText}</text>
+                        <text x="238" y="99" fill="#FBBF24" font-size="10" font-family="monospace">${lblLText}</text>
+                    </svg>`;
+                }
+                svgBox.innerHTML = sketch;
+            }
+
+            // 1. Volume Beton (m³) = P × L × T × Jumlah
+            const volBeton = pM * bM * hM * qty;
 
             // 2. Besi Tulangan Utama (kg) - bisa multi ukuran
             let totalMainKg = 0;
             const mainLines = [];
             mainBarsList.forEach(row => {
                 const kgPerM = 0.006165 * row.d * row.d;
-                const rowLen = row.count * totalLen;
+                const rowLen = row.count * totalBarLen;
                 const rowKg = rowLen * kgPerM;
                 totalMainKg += rowKg;
                 mainLines.push(`• ${row.count} Ø${row.d} mm: ${numID(rowLen, 1)} m × ${numID(kgPerM, 3)} = ${numID(rowKg, 2)} kg`);
             });
 
             // 3. Besi Begel / Sengkang (kg)
-            const innerB = Math.max(0.05, (bCm - 2 * coverCm) / 100);
-            const innerH = Math.max(0.05, (hCm - 2 * coverCm) / 100);
+            const innerW = Math.max(0.05, (secW - 2 * coverCm) / 100);
+            const innerH = Math.max(0.05, (secH - 2 * coverCm) / 100);
             const hookLen = 0.10; // kait standar 2×5 cm
-            const oneStirrupLen = 2 * (innerB + innerH) + hookLen;
-            const stirrupCount = (Math.floor((pM * 100) / stirrupSpCm) + 1) * qty;
+            const oneStirrupLen = 2 * (innerW + innerH) + hookLen;
+            const stirrupCount = (Math.floor((barLenSingle * 100) / stirrupSpCm) + 1) * qty;
             const stirrupKgPerM = 0.006165 * stirrupD * stirrupD;
             const totalStirrupKg = stirrupCount * oneStirrupLen * stirrupKgPerM;
 
             // 4. Bekisting (m²)
-            let perimeter = 2 * hM; // sloof: 2 sisi samping
-            if (type === 'kolom') perimeter = 2 * (bM + hM); // 4 sisi
-            else if (type === 'balok') perimeter = 2 * hM + bM; // 2 sisi + bawah
-            const volBekisting = perimeter * totalLen;
+            let volBekisting = 0;
+            if (isVerticalCol) {
+                volBekisting = 2 * (pM + bM) * hM * qty; // 4 sisi tegak
+            } else if (type === 'footplat') {
+                volBekisting = 2 * (pM + bM) * hM * qty; // keliling sisi tegak tapak
+            } else if (type === 'balok' || type === 'lisplank') {
+                volBekisting = (2 * hM + bM) * pM * qty; // 2 sisi + bawah
+            } else if (type === 'plat_lantai' || type === 'plat_atap' || type === 'plat_tangga') {
+                volBekisting = (pM * bM) * qty; // bidang bawah plat
+            } else {
+                volBekisting = (2 * hM) * pM * qty; // sloof: 2 sisi samping
+            }
 
-            document.getElementById('bd-res-beton').innerText = `${numID(volBeton, 3)} m³`;
-            document.getElementById('bd-res-main').innerText = `${numID(totalMainKg, 2)} kg`;
-            document.getElementById('bd-res-stirrup').innerText = `${numID(totalStirrupKg, 2)} kg`;
-            document.getElementById('bd-res-bekisting').innerText = `${numID(volBekisting, 2)} m²`;
-            document.getElementById('bd-main-breakdown').innerHTML =
-                mainLines.join('<br>') +
-                `<br>• Begel Ø${stirrupD}-${stirrupSpCm}cm: ${stirrupCount} bh × ${numID(oneStirrupLen, 2)} m`;
+            lastBetonDetail = { name, volBeton, totalMainKg, totalStirrupKg, volBekisting };
 
-            lastBetonDetail = {
-                name,
-                volBeton,
-                totalMainKg,
-                totalStirrupKg,
-                volBekisting,
-                mainDesc: mainBarsList.map(r => `${r.count}Ø${r.d}`).join('+'),
-                stirrupDesc: `Ø${stirrupD}-${stirrupSpCm}`
-            };
+            const resEl = document.getElementById('bd-results-box');
+            if (resEl) {
+                resEl.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
+                            <div class="text-[10px] text-slate-400">1. Beton</div>
+                            <div class="font-mono font-extrabold text-emerald-400">${numID(volBeton, 3)} m³</div>
+                        </div>
+                        <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
+                            <div class="text-[10px] text-slate-400">2. Besi Utama</div>
+                            <div class="font-mono font-extrabold text-sky-400">${numID(totalMainKg, 2)} kg</div>
+                        </div>
+                        <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
+                            <div class="text-[10px] text-slate-400">3. Besi Begel</div>
+                            <div class="font-mono font-extrabold text-amber-400">${numID(totalStirrupKg, 2)} kg</div>
+                        </div>
+                        <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
+                            <div class="text-[10px] text-slate-400">4. Bekisting</div>
+                            <div class="font-mono font-extrabold text-orange-400">${numID(volBekisting, 2)} m²</div>
+                        </div>
+                    </div>
+                    <div class="text-[10px] font-mono text-slate-300 mt-2 space-y-0.5">${mainLines.join('<br>')}</div>
+                `;
+            }
         }
 
-        function pushBetonDetailToRAB() {
+        function addBetonDetailToRAB() {
             if (!lastBetonDetail) calcBetonDetail();
-            const d = lastBetonDetail;
-            const base = Date.now();
+            if (!lastBetonDetail) return;
+            const { name, volBeton, totalMainKg, totalStirrupKg, volBekisting } = lastBetonDetail;
+            const now = Date.now();
             rabList.push(
-                { uid: base + 1, div: "II", name: `${d.name} - Beton`, unit: "m³", vol: Number(d.volBeton.toFixed(3)), templateId: "beton", customHsp: null },
-                { uid: base + 2, div: "II", name: `${d.name} - Tulangan Utama (${d.mainDesc})`, unit: "kg", vol: Number(d.totalMainKg.toFixed(2)), templateId: "besi", customHsp: null },
-                { uid: base + 3, div: "II", name: `${d.name} - Besi Begel (${d.stirrupDesc})`, unit: "kg", vol: Number(d.totalStirrupKg.toFixed(2)), templateId: "besi", customHsp: null },
-                { uid: base + 4, div: "II", name: `${d.name} - Bekisting`, unit: "m²", vol: Number(d.volBekisting.toFixed(2)), templateId: null, customHsp: 185000 }
+                { uid: now + 1, div: "II", name: `${name} - Beton K-225`, unit: "m³", vol: Number(volBeton.toFixed(3)), templateId: "beton", customHsp: null },
+                { uid: now + 2, div: "II", name: `${name} - Besi Tulangan Utama`, unit: "kg", vol: Number(totalMainKg.toFixed(2)), templateId: "besi", customHsp: null },
+                { uid: now + 3, div: "II", name: `${name} - Besi Begel / Sengkang`, unit: "kg", vol: Number(totalStirrupKg.toFixed(2)), templateId: "besi", customHsp: null },
+                { uid: now + 4, div: "II", name: `${name} - Bekisting`, unit: "m²", vol: Number(volBekisting.toFixed(2)), templateId: null, customHsp: 185000 }
             );
             renderRABMobile();
+            showToast(`✅ 4 item ${name} ditambahkan ke II. Struktur!`);
             switchMobileTab('rab');
-            showToast(`✅ 4 item ${d.name} ditambahkan ke II. Struktur!`);
         }
 
-        // Simulator AHSP State & Logic
         const ahspPrices = {
             pekerja: 110000,
             tukang: 145000,
-            mandor: 180000,
-            batu: 260000,
-            semen: 1550,    // per kg
-            pasir: 280000,
-            split: 330000,
-            bata: 950
+            batukali: 280000,
+            bata: 1000,
+            semen: 1600,
+            pasir: 260000,
+            split: 320000
         };
 
         const ahspDataMobile = {
             galian: {
                 unit: "m³",
                 rows: [
-                    { type: "upah", name: "Pekerja", unit: "OH", coef: 0.75, key: "pekerja", step: 5000 },
-                    { type: "upah", name: "Mandor", unit: "OH", coef: 0.025, key: "mandor", step: 5000 }
+                    { type: "upah", name: "Pekerja", unit: "OH", coef: 0.75, key: "pekerja", step: 5000 }
                 ]
             },
             pondasi: {
@@ -1821,7 +1905,7 @@
                 rows: [
                     { type: "upah", name: "Pekerja", unit: "OH", coef: 1.50, key: "pekerja", step: 5000 },
                     { type: "upah", name: "Tukang Batu", unit: "OH", coef: 0.75, key: "tukang", step: 5000 },
-                    { type: "bahan", name: "Batu Belah", unit: "m³", coef: 1.20, key: "batu", step: 5000 },
+                    { type: "bahan", name: "Batu Kali", unit: "m³", coef: 1.20, key: "batukali", step: 10000 },
                     { type: "bahan", name: "Semen PC", unit: "kg", coef: 163.0, key: "semen", step: 100 },
                     { type: "bahan", name: "Pasir Pasang", unit: "m³", coef: 0.52, key: "pasir", step: 5000 }
                 ]
